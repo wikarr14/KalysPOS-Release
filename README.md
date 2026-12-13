@@ -25,9 +25,14 @@ Kode sumber tetap **privat** di repo `Kasir`.
 ## Alamat yang dipakai aplikasi
 
 ```
-https://api.github.com/repos/wikarr14/KalysPOS-Release/releases/latest
+https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/latest.json
 ```
 
-Di aplikasi: **Owner > Setelan > Pembaruan aplikasi > Sumber pembaruan** berisi
-`wikarr14/KalysPOS-Release`. Nilai itu sekarang sudah menjadi bawaan, jadi
-pembeli baru tidak perlu mengisi apa pun.
+Di aplikasi: **Owner > Setelan > Pembaruan aplikasi > Sumber pembaruan** sudah
+berisi tautan itu sebagai bawaan, jadi pembeli baru tidak perlu mengisi apa pun.
+
+File `latest.json` ditulis ulang otomatis setiap build dan berisi `code`, `name`,
+`notes`, serta `apkUrl`. Dibaca dari raw.githubusercontent supaya tidak kena kuota
+API GitHub (60 panggilan/jam per alamat IP → "Gagal memeriksa: HTTP 403").
+
+Rilisnya sendiri tetap ada di tab **Releases** repo ini.
