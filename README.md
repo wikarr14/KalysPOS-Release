@@ -9,7 +9,7 @@ Kode sumber tetap **privat** di repo `Kasir`.
 ## Isinya
 
 - Tidak ada kode aplikasi di repo ini, hanya APK yang dilampirkan di Rilis.
-- Setiap build di repo Kasir mengirim `app-debug.apk` ke sini otomatis (tag
+- Setiap build di repo Kasir mengirim `kalyspos.apk` ke sini otomatis (tag
   `v<nomor run>`) memakai secret `RELEASE_TOKEN`.
 - Pemilik repo Kasir cukup menambah token itu sekali; tidak ada langkah manual
   setiap kali merilis.
@@ -18,7 +18,7 @@ Kode sumber tetap **privat** di repo `Kasir`.
 
 1. Buka tab **Releases** di repo ini.
 2. Pilih rilis paling atas (nomornya paling besar).
-3. Unduh **app-debug.apk**, lalu pasang di HP Android (izinkan "instal dari
+3. Unduh **kalyspos.apk**, lalu pasang di HP Android (izinkan "instal dari
    sumber tidak dikenal").
 4. Memasang versi baru **menimpa** aplikasi lama; data kasir tetap ada.
 
@@ -28,7 +28,7 @@ Kode sumber tetap **privat** di repo `Kasir`.
 https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/latest.json
 ```
 
-Di aplikasi: **Owner > Setelan > Pembaruan aplikasi > Sumber pembaruan** sudah
+Di aplikasi: **Pengaturan > Pembaruan aplikasi > Sumber pembaruan** sudah
 berisi tautan itu sebagai bawaan, jadi pembeli baru tidak perlu mengisi apa pun.
 
 File `latest.json` ditulis ulang otomatis setiap build dan berisi `code`, `name`,
