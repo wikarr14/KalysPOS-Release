@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KalysPOS Owner</title>
+  <meta name="description" content="Halaman owner KalysPOS: lisensi, penjualan, dan setelan studio." />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' fill='%233F4C36'/%3E%3Cellipse cx='54' cy='54' rx='30' ry='34' fill='%23F7F2E2'/%3E%3Cpath d='M58 24c-7 10-11 18-11 28 0 14 7 23 16 31' stroke='%233F4C36' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 108 108" aria-hidden="true">
+        <rect width="108" height="108" rx="24" fill="#3F4C36" />
+        <ellipse cx="54" cy="54" rx="29" ry="33" fill="#F7F2E2" />
+        <path d="M58 24c-7 10-11 18-11 28 0 14 7 23 16 31" stroke="#3F4C36" stroke-width="5" fill="none" stroke-linecap="round" />
+        <path d="M47 58c5 5 11 5 16 0" stroke="#3F4C36" stroke-width="5" fill="none" stroke-linecap="round" />
+      </svg>
+      <div>
+        <h1>KalysPOS Owner</h1>
+        <p>Halaman pribadi: lisensi, penjualan, dan setelan</p>
+      </div>
+    </div>
+    <nav class="tabs" id="owner-tabs" hidden>
+      <button class="tab active" data-tab="ringkas">Ringkasan</button>
+      <button class="tab" data-tab="lisensi">Lisensi</button>
+      <button class="tab" data-tab="setelan">Setelan</button>
+      <button class="ghost" id="owner-lock-now">Kunci</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Kunci halaman owner -->
+    <section id="owner-lock-page" class="page">
+      <div class="card narrow">
+        <h2 id="lock-title">Halaman owner terkunci</h2>
+        <p class="muted" id="lock-hint">Masukkan kata sandi owner untuk membuka.</p>
+
+        <label class="field" id="lock-pass-field">
+          <span id="lock-pass-label">Kata sandi owner</span>
+          <input id="lock-pass" type="password" autocomplete="current-password" placeholder="minimal 6 karakter" />
+        </label>
+        <label class="field" id="lock-confirm-field" hidden>
+          <span>Ulangi kata sandi</span>
+          <input id="lock-confirm" type="password" autocomplete="new-password" />
+        </label>
+
+        <div class="actions">
+          <button class="primary" id="lock-submit">Buka</button>
+          <button class="ghost" id="lock-reset" hidden>Lupa kata sandi</button>
+        </div>
+        <p class="muted" id="lock-status"></p>
+      </div>
+
+      <div class="card narrow">
+        <h2>Kenapa halaman ini terkunci</h2>
+        <ul class="notes">
+          <li>Halaman ini memakai data yang sama dengan <a href="index.html">License Studio</a> di browser ini, jadi hanya perlu satu kata sandi.</li>
+          <li>Kata sandi disimpan sebagai hash di browser, bukan teks asli.</li>
+          <li>Kalau kata sandi lupa, tekan <b>Lupa kata sandi</b>: kata sandi diatur ulang, data lisensi tetap aman.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Ringkasan -->
+    <section id="tab-ringkas" class="page" hidden>
+      <div class="stats" id="owner-stats"></div>
+
+      <div class="grid two">
+        <div class="card">
+          <h2>Perlu ditindaklanjuti</h2>
+          <div id="owner-todo" class="serials"></div>
+        </div>
+        <div class="card">
+          <h2>Penjualan terakhir</h2>
+          <div id="owner-recent" class="serials"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Terhubung dengan License Studio</h2>
+        <p class="muted">Halaman ini dan License Studio memakai penyimpanan browser yang sama.</p>
+        <ol class="steps">
+          <li>Buat serial di <a href="index.html">License Studio</a>; serial itu langsung tampil di <b>Lisensi</b>.</li>
+          <li>Isi nomor WhatsApp pembeli saat membuat serial, lalu kirim pesan dari tombol <b>WA</b>.</li>
+          <li>Unduh CSV dari halaman ini sebagai cadangan sebelum mengganti komputer.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Lisensi -->
+    <section id="tab-lisensi" class="page" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <input id="owner-search" type="text" placeholder="Cari serial, pembeli, atau toko" autocomplete="off" />
+          <select id="owner-filter">
+            <option value="all">Semua status</option>
+            <option value="unsold">Belum terjual</option>
+            <option value="sold">Terjual</option>
+            <option value="expiring">Akan berakhir (30 hari)</option>
+          </select>
+          <button class="ghost" id="owner-export">Unduh CSV</button>
+          <button class="ghost" id="owner-studio">Buka Studio</button>
+        </div>
+        <div class="table-wrap">
+          <table id="owner-table">
+            <thead>
+              <tr>
+                <th>Serial</th>
+                <th>Masa</th>
+                <th>Pembeli</th>
+                <th>Toko</th>
+                <th>Status</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="owner-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setelan -->
+    <section id="tab-setelan" class="page" hidden>
+      <div class="card">
+        <h2>Setelan yang dipakai aplikasi</h2>
+        <p class="muted">Sama dengan Setelan di License Studio, jadi pembeli dan aplikasi memakai data yang sama.</p>
+        <label class="field">
+          <span>URL Web App Apps Script</span>
+          <input id="owner-sheet-url" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <label class="field">
+          <span>Kunci Apps Script</span>
+          <input id="owner-sheet-secret" type="text" placeholder="sama dengan SECRET di Code.gs" />
+        </label>
+        <label class="field">
+          <span>Tautan unduh APK</span>
+          <input id="owner-apk-url" type="text" />
+        </label>
+        <div class="actions">
+          <button class="primary" id="owner-save">Simpan setelan</button>
+          <button class="ghost" id="owner-send-all">Kirim semua ke Sheet</button>
+        </div>
+        <p class="muted" id="owner-save-status"></p>
+      </div>
+
+      <div class="card">
+        <h2>Kunci halaman</h2>
+        <p class="muted">Kunci lagi setelah memakai komputer bersama. Kata sandi hanya tersimpan di browser ini.</p>
+        <div class="actions">
+          <button class="ghost" id="owner-change-pass">Ganti kata sandi</button>
+          <button class="ghost" id="owner-lock-button">Kunci sekarang</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="assets/owner.js"></script>
+</body>
+</html>

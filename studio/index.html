@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KalysPOS License Studio</title>
+  <meta name="description" content="Generator dan pencatat lisensi KalysPOS untuk dijual ke banyak toko dan device." />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' fill='%233F4C36'/%3E%3Cellipse cx='54' cy='54' rx='30' ry='34' fill='%23F7F2E2'/%3E%3Cpath d='M58 24c-7 10-11 18-11 28 0 14 7 23 16 31' stroke='%233F4C36' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 108 108" aria-hidden="true">
+        <rect width="108" height="108" rx="24" fill="#3F4C36" />
+        <ellipse cx="54" cy="54" rx="29" ry="33" fill="#F7F2E2" />
+        <path d="M58 24c-7 10-11 18-11 28 0 14 7 23 16 31" stroke="#3F4C36" stroke-width="5" fill="none" stroke-linecap="round" />
+        <path d="M47 58c5 5 11 5 16 0" stroke="#3F4C36" stroke-width="5" fill="none" stroke-linecap="round" />
+      </svg>
+      <div>
+        <h1>KalysPOS License Studio</h1>
+        <p>Buat, catat, dan jual lisensi KalysPOS</p>
+      </div>
+      <a class="owner-link" href="owner.html">Halaman owner</a>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="buat">Buat</button>
+      <button class="tab" data-tab="daftar">Daftar</button>
+      <button class="tab" data-tab="verifikasi">Verifikasi</button>
+      <button class="tab" data-tab="pro">Pro</button>
+      <button class="tab" data-tab="setelan">Setelan</button>
+      <button class="tab" data-tab="panduan">Panduan</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-buat" class="page">
+      <div class="grid two">
+        <div class="card">
+          <h2>Buat serial baru</h2>
+          <p class="muted">Serial berlaku offline dan boleh dipakai di banyak device dalam satu toko.</p>
+
+          <label class="field">
+            <span>Masa aktif</span>
+            <select id="months">
+              <option value="12">12 bulan</option>
+              <option value="6">6 bulan</option>
+              <option value="24">24 bulan</option>
+              <option value="1">1 bulan</option>
+              <option value="0">Seumur hidup</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Jumlah serial</span>
+            <input id="count" type="number" min="1" max="50" value="1" />
+          </label>
+
+          <label class="field">
+            <span>Nama pembeli</span>
+            <input id="buyer" type="text" placeholder="mis. Kopi Senja" />
+          </label>
+
+          <label class="field">
+            <span>Nomor WhatsApp pembeli (opsional)</span>
+            <input id="phone" type="tel" placeholder="08xx atau 62xx" />
+          </label>
+
+          <label class="field">
+            <span>Nama toko</span>
+            <input id="store" type="text" placeholder="mis. Kalys Kopi Bandung" />
+          </label>
+
+          <label class="field">
+            <span>Kode toko (untuk Sheet bersama)</span>
+            <input id="store-code" type="text" placeholder="mis. KOPISENJA" />
+          </label>
+
+          <label class="field">
+            <span>Harga per lisensi (Rp)</span>
+            <input id="price" type="number" min="0" step="1000" value="350000" />
+          </label>
+
+          <label class="field">
+            <span>Catatan</span>
+            <input id="note" type="text" placeholder="mis. sudah dibayar transfer" />
+          </label>
+
+          <div class="actions">
+            <button class="primary" id="generate">Buat lisensi</button>
+            <button class="ghost" id="clear-result">Bersihkan hasil</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Hasil</h2>
+          <p class="muted" id="result-hint">Belum ada serial dibuat.</p>
+          <div id="result-list" class="serials"></div>
+          <div class="actions" id="result-actions" hidden>
+            <button class="ghost" id="copy-all">Salin semua</button>
+            <button class="ghost" id="print-result">Cetak kartu lisensi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-daftar" class="page" hidden>
+      <div class="stats" id="stats"></div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input id="search" type="text" placeholder="Cari serial, pembeli, atau toko" />
+          <select id="status-filter">
+            <option value="all">Semua status</option>
+            <option value="unsold">Belum terjual</option>
+            <option value="sold">Terjual</option>
+            <option value="expiring">Akan berakhir (30 hari)</option>
+          </select>
+          <button class="ghost" id="export">Unduh CSV</button>
+          <button class="ghost" id="import-button">Impor CSV</button>
+          <input id="import" type="file" accept=".csv,text/csv" hidden />
+          <button class="ghost" id="print-list">Cetak kartu</button>
+        </div>
+        <div class="table-wrap">
+          <table id="table">
+            <thead>
+              <tr>
+                <th>Serial</th>
+                <th>Masa</th>
+                <th>Pembeli</th>
+                <th>Toko</th>
+                <th>Status</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-verifikasi" class="page" hidden>
+      <div class="card narrow">
+        <h2>Periksa serial</h2>
+        <p class="muted">Pemeriksaan memakai algoritma yang sama dengan aplikasi KalysPOS.</p>
+        <label class="field">
+          <span>Serial</span>
+          <input id="verify-input" type="text" placeholder="6 huruf/angka, mis. ABL7XY" autocomplete="off" />
+        </label>
+        <div class="actions">
+          <button class="primary" id="verify">Periksa</button>
+        </div>
+        <div id="verify-result" class="verify-result" hidden></div>
+      </div>
+    </section>
+
+    <section id="tab-pro" class="page" hidden>
+      <div class="grid two">
+        <div class="card">
+          <h2>Buat serial Pro</h2>
+          <p class="muted">Serial Pro <strong>terhubung dengan serial lisensi</strong>,
+            tetapi kodenya <strong>6 karakter dan tidak memakai satu huruf/angka pun</strong>
+            dari serial lisensi. Serial Pro dibuat otomatis setiap kali serial lisensi
+            dibuat, dan fungsinya menyembunyikan baris “Powered by KalysPOS” di struk.</p>
+
+          <label class="field">
+            <span>Serial lisensi (10 karakter)</span>
+            <input id="pro-store" type="text" placeholder="mis. KPABCDL7XY" maxlength="16" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span>Nama pembeli (opsional, untuk pesan WA)</span>
+            <input id="pro-buyer" type="text" placeholder="mis. Kopi Senja" />
+          </label>
+
+          <label class="field">
+            <span>Nomor WhatsApp pembeli (opsional)</span>
+            <input id="pro-phone" type="tel" placeholder="08xx atau 62xx" />
+          </label>
+
+          <div class="actions">
+            <button class="primary" id="pro-generate">Buat serial Pro</button>
+            <button class="ghost" id="pro-clear">Bersihkan hasil</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Hasil serial Pro</h2>
+          <p class="muted" id="pro-result-hint">Belum ada serial Pro dibuat.</p>
+          <div id="pro-result" class="serials"></div>
+          <div class="actions" id="pro-result-actions" hidden>
+            <button class="ghost" id="pro-copy">Salin serial</button>
+            <button class="ghost" id="pro-wa">Kirim lewat WA</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card narrow">
+        <h2>Periksa serial Pro</h2>
+        <p class="muted">Pemeriksaan memakai algoritma yang sama dengan aplikasi KalysPOS.</p>
+        <label class="field">
+          <span>Serial lisensi (10 karakter)</span>
+          <input id="pro-verify-license" type="text" placeholder="mis. KPABCDL7XY" maxlength="16" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Serial Pro (6 karakter)</span>
+          <input id="pro-verify-input" type="text" placeholder="6 huruf/angka, mis. 7QK2MX" autocomplete="off" />
+        </label>
+        <div class="actions">
+          <button class="primary" id="pro-verify">Periksa</button>
+        </div>
+        <div id="pro-verify-result" class="verify-result" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>Format serial Pro</h2>
+        <p><code>KPRO-XXXX-CCCC</code></p>
+        <ul class="notes">
+          <li><code>KPRO</code> penanda serial Pro di studio (bukan bagian kode).</li>
+          <li>Kode Pro <strong>6 karakter</strong>, dihitung dari serial lisensi
+            10 karakter.</li>
+          <li>Tidak ada <strong>satu pun</strong> huruf/angka yang sama dengan
+            serial lisensi.</li>
+        </ul>
+        <p class="muted">Serial Pro tampil otomatis di daftar lisensi. Karena semua
+          karakternya diambil dari alfabet yang tersisa, pemilik serial lisensi lain
+          tidak bisa memakai kode Pro ini.</p>
+      </div>
+    </section>
+
+    <section id="tab-setelan" class="page" hidden>
+      <div class="card">
+        <h2>Setelan studio</h2>
+        <p class="muted">Dipakai untuk mencatat penjualan ke Google Sheet dan mengirim info lisensi ke pembeli.</p>
+
+        <label class="field">
+          <span>URL Web App Apps Script</span>
+          <input id="sheet-url" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <label class="field">
+          <span>Kunci Apps Script</span>
+          <input id="sheet-secret" type="text" placeholder="sama dengan SECRET di Code.gs" />
+        </label>
+        <label class="field">
+          <span>Tautan unduh APK KalysPOS</span>
+          <input id="apk-url" type="text" placeholder="mis. https://github.com/wikarr14/Kasir/releases" />
+        </label>
+
+        <div class="actions">
+          <button class="primary" id="save-settings">Simpan setelan</button>
+          <button class="ghost" id="send-all">Kirim semua ke Sheet</button>
+        </div>
+        <p class="muted" id="send-status"></p>
+      </div>
+
+      <div class="card">
+        <h2>Info yang dikirim ke pembeli</h2>
+        <ol class="steps">
+          <li>Buat serial di tab <b>Buat</b>, isi nomor WhatsApp kalau ada.</li>
+          <li>Buka tab <b>Daftar</b>, tekan <b>WA</b> pada serial yang sudah dibayar: pesan berisi serial, masa aktif, cara aktivasi, dan tautan unduh APK siap dikirim.</li>
+          <li>Tekan <b>Kirim semua ke Sheet</b> supaya catatan penjualan masuk ke tab <b>Penjualan</b> di Google Sheet.</li>
+          <li>Pembeli yang lisensinya hampir habis muncul di filter <b>Akan berakhir (30 hari)</b> — kirim pengingat dengan tombol WA yang sama.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="tab-panduan" class="page" hidden>
+      <div class="card">
+        <h2>Cara menjual lisensi</h2>
+        <ol class="steps">
+          <li>Pilih masa aktif dan jumlah, isi nama pembeli, lalu tekan <b>Buat lisensi</b>.</li>
+          <li>Tekan <b>Cetak kartu lisensi</b> untuk memberi serial ke pembeli (bisa juga salin lewat WhatsApp).</li>
+          <li>Setelah pembayaran masuk, buka tab <b>Daftar</b> dan tandai serial itu <b>Terjual</b>.</li>
+          <li>Pembeli memasang APK KalysPOS, memasukkan serial di layar aktivasi. Serial yang sama boleh dipakai di HP kasir kedua dan seterusnya.</li>
+          <li>Saat masa aktif habis, aplikasi menolak serial itu dan pembeli membeli perpanjangan (serial baru).</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>Yang perlu diketahui</h2>
+        <ul class="notes">
+          <li>Validasi serial sepenuhnya <b>offline</b> (checksum + kode masa aktif), jadi tidak ada biaya server dan aplikasi tetap jalan tanpa internet.</li>
+          <li>Karena offline, masa aktif mengikuti jam HP. Untuk kontrol lebih ketat, catat tanggal penjualan di sini dan minta pembeli memperbarui lewat serial baru setiap periode.</li>
+          <li>Tidak ada batas jumlah device: satu serial untuk satu toko, boleh dipasang di beberapa HP kasir toko itu.</li>
+          <li>Data lisensi di halaman ini tersimpan di browser (localStorage). Unduh CSV secara berkala sebagai cadangan dan pindahkan ke komputer lain dengan Impor CSV.</li>
+          <li>Algoritma serial ada di dalam APK, jadi anggap ini lisensi kepercayaan (trust-based), bukan proteksi anti-pembajakan tingkat tinggi.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="print-area" class="print-area"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

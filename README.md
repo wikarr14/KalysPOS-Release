@@ -14,6 +14,20 @@ Kode sumber tetap **privat** di repo `Kasir`.
 - Pemilik repo Kasir cukup menambah token itu sekali; tidak ada langkah manual
   setiap kali merilis.
 
+## License Studio (untuk pemilik)
+
+Studio lisensi ada di folder `studio/` repo ini dan bisa dibuka online tanpa
+setelan apa pun (jsDelivr, repo publik):
+
+- Buat, daftar, verifikasi, dan tab **Pro**:
+  https://cdn.jsdelivr.net/gh/wikarr14/KalysPOS-Release@main/studio/index.html
+- Halaman owner:
+  https://cdn.jsdelivr.net/gh/wikarr14/KalysPOS-Release@main/studio/owner.html
+- Serial lisensi **10 karakter** (`KPXXXXYMCC`); serial **Pro 6 karakter**
+  dibuat otomatis dan tidak memakai satu pun karakter serial lisensi.
+- Setelah push, jsDelivr bisa butuh beberapa menit untuk memperbarui berkas; kalau
+  halaman lama masih tampil, tambahkan `?v=2` di akhir tautan.
+
 ## Cara pembeli mengunduh
 
 1. Buka tab **Releases** di repo ini.
