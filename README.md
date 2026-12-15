@@ -16,17 +16,21 @@ Kode sumber tetap **privat** di repo `Kasir`.
 
 ## License Studio (untuk pemilik)
 
-Studio lisensi ada di folder `studio/` repo ini dan bisa dibuka online tanpa
-setelan apa pun (jsDelivr, repo publik):
+Studio lisensi ada di folder `studio/` repo ini dan **bisa langsung dibuka online
+tanpa setelan apa pun** (repo publik):
 
 - Buat, daftar, verifikasi, dan tab **Pro**:
-  https://cdn.jsdelivr.net/gh/wikarr14/KalysPOS-Release@main/studio/index.html
+  https://raw.githack.com/wikarr14/KalysPOS-Release/main/studio/index.html
 - Halaman owner:
-  https://cdn.jsdelivr.net/gh/wikarr14/KalysPOS-Release@main/studio/owner.html
+  https://raw.githack.com/wikarr14/KalysPOS-Release/main/studio/owner.html
 - Serial lisensi **10 karakter** (`KPXXXXYMCC`); serial **Pro 6 karakter**
   dibuat otomatis dan tidak memakai satu pun karakter serial lisensi.
-- Setelah push, jsDelivr bisa butuh beberapa menit untuk memperbarui berkas; kalau
-  halaman lama masih tampil, tambahkan `?v=2` di akhir tautan.
+- Setelah push, raw.githack bisa butuh beberapa menit untuk memperbarui berkas.
+- Kalau nanti GitHub Pages dinyalakan untuk repo ini (Settings > Pages >
+  Source: GitHub Actions), tautannya jadi tetap:
+  `https://wikarr14.github.io/KalysPOS-Release/studio/`.
+
+## Cara pembeli mengunduh
 
 ## Cara pembeli mengunduh
 
