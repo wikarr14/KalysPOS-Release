@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iklan KalysPOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep: #061C13;
+    --green: #123F2B;
+    --green2: #0C2E1F;
+    --leaf: #5E956B;
+    --mint: #A7E0BC;
+    --cream: #FFFDF2;
+    --gold: #F3C969;
+    --line: rgba(255, 253, 242, .16);
+    --card: rgba(255, 255, 255, .07);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #04140D;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'DejaVu Sans', sans-serif;
+  }
+  body { display: flex; align-items: center; justify-content: center; }
+  body.render { display: block; }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    flex: none;
+    overflow: hidden;
+    transform-origin: center center;
+    background:
+      radial-gradient(900px 900px at 15% 8%, rgba(94, 149, 107, .42), transparent 60%),
+      radial-gradient(900px 1000px at 92% 92%, rgba(243, 201, 105, .14), transparent 55%),
+      linear-gradient(160deg, #0B2E20 0%, #072117 48%, #04150E 100%);
+    color: var(--cream);
+  }
+
+  #brand {
+    position: absolute;
+    top: 84px;
+    left: 76px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    z-index: 20;
+  }
+  #brand img {
+    width: 96px;
+    height: 96px;
+    border-radius: 28px;
+    background: #FFFFFF;
+    padding: 10px;
+    object-fit: contain;
+  }
+  #brand span {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+  }
+  #stepLabel {
+    position: absolute;
+    top: 112px;
+    right: 76px;
+    font-size: 28px;
+    font-weight: 700;
+    color: rgba(255, 253, 242, .55);
+    z-index: 20;
+  }
+  #progress {
+    position: absolute;
+    left: 76px;
+    right: 76px;
+    bottom: 64px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 253, 242, .14);
+    overflow: hidden;
+    z-index: 20;
+  }
+  #progressFill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--leaf), var(--mint));
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 248px 76px 180px;
+    z-index: 10;
+  }
+  .a { opacity: 0; will-change: transform, opacity; }
+
+  .kicker {
+    display: inline-block;
+    padding: 14px 34px;
+    border-radius: 999px;
+    border: 2px solid rgba(167, 224, 188, .45);
+    background: rgba(167, 224, 188, .12);
+    color: var(--mint);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 36px;
+  }
+  .headline {
+    margin: 0 0 30px;
+    font-size: 90px;
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -1.5px;
+    max-width: 930px;
+  }
+  .headline em { font-style: normal; color: var(--mint); }
+  .sub {
+    margin: 0;
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: rgba(255, 253, 242, .8);
+    max-width: 880px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 42px;
+  }
+  .chip {
+    padding: 18px 34px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 253, 242, .22);
+    background: rgba(255, 255, 255, .06);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+  .chip.solid { background: var(--cream); color: var(--green2); border-color: var(--cream); }
+  .chip.gold { background: var(--gold); color: #2A1F05; border-color: var(--gold); }
+
+  .pill {
+    display: inline-block;
+    margin-bottom: 42px;
+    padding: 30px 62px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--green2);
+    font-size: 84px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, .35);
+  }
+
+  .phone {
+    width: 580px;
+    padding: 22px;
+    border-radius: 72px;
+    border: 14px solid #1D5037;
+    background: #08241A;
+    box-shadow: 0 40px 90px rgba(0, 0, 0, .5);
+    margin-top: 46px;
+  }
+  .screen {
+    border-radius: 46px;
+    background: #E8F5E9;
+    color: #17251C;
+    padding: 24px;
+    text-align: left;
+    overflow: hidden;
+  }
+  .s-head {
+    border-radius: 24px;
+    background: linear-gradient(135deg, #0C2E1F, #123F2B);
+    color: var(--cream);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .s-head .t { font-size: 28px; font-weight: 800; }
+  .s-head .d { font-size: 19px; opacity: .75; margin-top: 4px; font-weight: 600; }
+  .s-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    font-size: 22px;
+    font-weight: 700;
+    border: 1px solid #E2ECE4;
+  }
+  .s-row small { display: block; font-size: 17px; font-weight: 600; color: #6E7A72; margin-top: 2px; }
+  .s-row .val { color: #123F2B; font-weight: 800; font-size: 22px; }
+  .s-bar {
+    height: 12px;
+    border-radius: 999px;
+    background: #DCE9DF;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .s-bar i { display: block; height: 100%; border-radius: 999px; background: #5E956B; }
+  .s-bar.warn i { background: #D9534F; }
+  .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .s-tile {
+    background: #FFFFFF;
+    border: 1px solid #E2ECE4;
+    border-radius: 20px;
+    padding: 16px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .s-tile b { display: block; font-size: 21px; margin-bottom: 4px; }
+  .s-tile span { color: #5E956B; font-size: 18px; font-weight: 800; }
+  .s-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 22px;
+    background: #123F2B;
+    color: var(--cream);
+    padding: 18px 22px;
+    margin-top: 6px;
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .s-total .pay {
+    background: var(--gold);
+    color: #2A1F05;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 21px;
+  }
+  .s-note {
+    margin-top: 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #2F6B4C;
+  }
+
+  .toast {
+    margin-top: 30px;
+    padding: 20px 40px;
+    border-radius: 999px;
+    background: rgba(167, 224, 188, .16);
+    border: 2px solid rgba(167, 224, 188, .5);
+    color: var(--mint);
+    font-size: 34px;
+    font-weight: 700;
+  }
+
+  .cards { width: 100%; max-width: 930px; margin-top: 50px; display: flex; flex-direction: column; gap: 22px; }
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    width: 100%;
+    padding: 30px 34px;
+    border-radius: 34px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    text-align: left;
+  }
+  .card .mark {
+    width: 84px;
+    height: 84px;
+    border-radius: 26px;
+    flex: none;
+    background: linear-gradient(140deg, #2E7A52, #123F2B);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--mint);
+  }
+  .card b { display: block; font-size: 36px; font-weight: 800; margin-bottom: 6px; }
+  .card span { font-size: 28px; font-weight: 600; color: rgba(255, 253, 242, .72); line-height: 1.3; }
+
+  .nota { width: 100%; max-width: 900px; margin-top: 40px; text-align: left;
+    border-radius: 40px; background: var(--card); border: 2px solid var(--line); padding: 40px; }
+  .nota h3 { margin: 0 0 24px; font-size: 34px; font-weight: 800; color: var(--mint); }
+  .nota .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
+    padding: 20px 0; border-bottom: 2px dashed rgba(255, 253, 242, .14); }
+  .nota .item:last-of-type { border-bottom: none; }
+  .nota .item b { font-size: 32px; font-weight: 700; display: block; }
+  .nota .item span { font-size: 25px; font-weight: 600; color: rgba(255, 253, 242, .66); }
+  .nota .item .price { font-size: 32px; font-weight: 800; color: var(--gold); white-space: nowrap; }
+  .nota .total { display: flex; justify-content: space-between; align-items: center; margin-top: 18px;
+    padding-top: 26px; border-top: 2px solid var(--line); font-size: 36px; font-weight: 800; }
+  .nota .total span { color: var(--gold); }
+
+  .stats { display: flex; gap: 20px; width: 100%; max-width: 930px; margin-top: 44px; }
+  .stat { flex: 1; padding: 28px 18px; border-radius: 32px; background: var(--card); border: 2px solid var(--line); }
+  .stat b { display: block; font-size: 24px; font-weight: 700; color: rgba(255, 253, 242, .68); }
+  .stat span { display: block; margin-top: 10px; font-size: 44px; font-weight: 800; color: var(--mint); }
+  .chart { display: flex; align-items: flex-end; justify-content: center; gap: 18px;
+    width: 100%; max-width: 880px; height: 280px; margin-top: 40px; }
+  .chart i { flex: 1; border-radius: 14px 14px 6px 6px; background: linear-gradient(180deg, var(--mint), #2E7A52); }
+  .chart i:nth-child(odd) { background: linear-gradient(180deg, var(--gold), #8C6A1E); opacity: .85; }
+
+  .lock {
+    width: 210px;
+    height: 210px;
+    margin-top: 20px;
+    border-radius: 64px;
+    background: linear-gradient(140deg, #2E7A52, #0C2E1F);
+    border: 3px solid rgba(167, 224, 188, .4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .4);
+  }
+  .lock svg { width: 112px; height: 112px; }
+
+  .devices { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 54px; }
+  .device {
+    width: 250px;
+    padding: 20px;
+    border-radius: 44px;
+    background: #08241A;
+    border: 10px solid #1D5037;
+  }
+  .device .scr { height: 250px; border-radius: 28px; background: #E8F5E9; padding: 16px; }
+  .device .scr i { display: block; height: 14px; border-radius: 8px; background: #C9DDD0; margin-bottom: 12px; }
+  .device .scr i:first-child { height: 46px; background: linear-gradient(135deg, #0C2E1F, #123F2B); margin-bottom: 18px; }
+  .sync {
+    font-size: 64px;
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .ctaLogo {
+    width: 300px;
+    height: 300px;
+    border-radius: 76px;
+    background: #FFFFFF;
+    padding: 28px;
+    object-fit: contain;
+    box-shadow: 0 40px 90px rgba(0, 0, 0, .45);
+  }
+  .ctaName { font-size: 132px; font-weight: 800; letter-spacing: -3px; margin: 34px 0 10px; }
+  .ctaTag { font-size: 46px; font-weight: 700; color: var(--mint); letter-spacing: 2px; }
+  .ctaLink { margin-top: 54px; }
+
+  #hint {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    font-size: 26px;
+    font-weight: 700;
+    color: rgba(255, 253, 242, .65);
+    background: rgba(0, 0, 0, .35);
+    padding: 10px 24px;
+    border-radius: 999px;
+    display: none;
+  }
+  body.render #hint { display: none; }
+  body:not(.render) #hint { display: block; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="brand"><img src="logo.png" alt="KalysPOS"><span>KalysPOS</span></div>
+  <div id="stepLabel">1 / 9</div>
+  <div id="hint">Pratinjau iklan — tekan F5 untuk mengulang</div>
+
+  <!-- 0: Hook -->
+  <section class="scene">
+    <div class="pill a" data-at="0.05" data-y="70">CUKUP SATU PONSEL</div>
+    <h1 class="headline a" data-at="0.35">Kasir, stok, laporan — <em>semua di satu aplikasi.</em></h1>
+    <p class="sub a" data-at="0.7">KalysPOS jalan offline di HP Android toko Anda.</p>
+    <div class="chips a" data-at="0.95">
+      <span class="chip solid">Kasir (POS)</span>
+      <span class="chip">Stok &amp; Bahan</span>
+      <span class="chip">Laporan Laba</span>
+    </div>
+    <div class="phone a" data-at="1.15" data-y="80">
+      <div class="screen">
+        <div class="s-head">
+          <div class="t">Kalys Kopi</div>
+          <div class="d">Ringkasan hari ini</div>
+        </div>
+        <div class="s-row"><div>Omzet hari ini<small>sudah lunas</small></div><div class="val">Rp 2.480.000</div></div>
+        <div class="s-row"><div>Transaksi<small>42 nota</small></div><div class="val">42</div></div>
+        <div class="s-row"><div>Laba kotor<small>margin 61%</small></div><div class="val">Rp 1.512.000</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1: Kasir -->
+  <section class="scene">
+    <div class="kicker a" data-at="0.05">KASIR (POS)</div>
+    <h1 class="headline a" data-at="0.2">Transaksi cepat, <em>struk langsung cetak.</em></h1>
+    <div class="phone a" data-at="0.5" data-y="70">
+      <div class="screen">
+        <div class="s-head">
+          <div class="t">Kasir</div>
+          <div class="d">Pilih produk, masuk keranjang</div>
+        </div>
+        <div class="s-grid">
+          <div class="s-tile"><b>Kopi Susu</b><span>Rp 22.000</span></div>
+          <div class="s-tile"><b>Americano</b><span>Rp 18.000</span></div>
+          <div class="s-tile"><b>Roti Bakar</b><span>Rp 18.000</span></div>
+          <div class="s-tile"><b>Es Teh</b><span>Rp 12.000</span></div>
+        </div>
+        <div class="s-total">Total Rp 58.000 <span class="pay">Bayar</span></div>
+        <div class="s-note">Varian, catatan, diskon — struk thermal Bluetooth</div>
+      </div>
+    </div>
+    <div class="toast a" data-at="1.0">Struk tercetak dari printer Bluetooth</div>
+  </section>
+
+  <!-- 2: Stok bahan -->
+  <section class="scene">
+    <div class="kicker a" data-at="0.05">STOK BAHAN</div>
+    <h1 class="headline a" data-at="0.2">Resep per varian, <em>stok berkurang otomatis.</em></h1>
+    <div class="phone a" data-at="0.5" data-y="70">
+      <div class="screen">
+        <div class="s-head">
+          <div class="t">Bahan &amp; HPP</div>
+          <div class="d">Kopi Susu · Susu 150 ml, Espresso 18 g</div>
+        </div>
+        <div class="s-row"><div>Susu UHT<small>sisa 2.400 ml</small><div class="s-bar"><i style="width:62%"></i></div></div><div class="val">Rp 18</div></div>
+        <div class="s-row"><div>Biji Espresso<small>sisa 600 g</small><div class="s-bar"><i style="width:45%"></i></div></div><div class="val">Rp 120</div></div>
+        <div class="s-row"><div>Gula Aren<small>sisa 300 g · menipis</small><div class="s-bar warn"><i style="width:22%"></i></div></div><div class="val">Rp 15</div></div>
+        <div class="s-note">Stok produk ikut sisa bahan — terjual 1 kopi, stok turun sendiri.</div>
+      </div>
+    </div>
+    <div class="toast a" data-at="1.1">Stok bahan −150 ml tercatat otomatis</div>
+  </section>
+
+  <!-- 3: Anti rugi -->
+  <section class="scene">
+    <div class="kicker a" data-at="0.05">ANTI RUGI</div>
+    <h1 class="headline a" data-at="0.2">Kedaluwarsa &amp; waste <em>tak lagi lolos.</em></h1>
+    <div class="cards">
+      <div class="card a" data-at="0.45" data-y="60">
+        <div class="mark">!</div>
+        <div><b>Peringatan kedaluwarsa</b><span>Batch paling cepat habis dipakai dulu (FEFO), sisa kedaluwarsa bisa langsung dibuang.</span></div>
+      </div>
+      <div class="card a" data-at="0.7" data-y="60">
+        <div class="mark">%</div>
+        <div><b>Waste dengan alasan</b><span>Rusak, tumpah, kedaluwarsa — stok berkurang dan kerugiannya masuk laporan.</span></div>
+      </div>
+      <div class="card a" data-at="0.95" data-y="60">
+        <div class="mark">+</div>
+        <div><b>Daftar belanja otomatis</b><span>Bahan menipis dan pemakaian rata-rata dihitung jadi saran jumlah beli.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4: Pembelian bahan -->
+  <section class="scene">
+    <div class="kicker a" data-at="0.05">PEMBELIAN BAHAN</div>
+    <h1 class="headline a" data-at="0.2">Sekali catat, <em>stok &amp; HPP beres.</em></h1>
+    <div class="nota a" data-at="0.55" data-y="70">
+      <h3>Nota pembelian bahan</h3>
+      <div class="item">
+        <div><b>Gula Aren</b><span>1 kg → 1.000 gram · kedaluwarsa 30 hari</span></div>
+        <div class="price">Rp 15.000</div>
+      </div>
+      <div class="item">
+        <div><b>Susu UHT</b><span>2 liter → 2.000 ml · batch dicatat</span></div>
+        <div class="price">Rp 36.000</div>
+      </div>
+      <div class="item">
+        <div><b>Biji Espresso</b><span>1 kg → 1.000 gram</span></div>
+        <div class="price">Rp 120.000</div>
+      </div>
+      <div class="total">Total nota <span>Rp 171.000</span></div>
+    </div>
+    <div class="chips a" data-at="1.0">
+      <span class="chip">Harga rata-rata dihitung</span>
+      <span class="chip solid">HPP produk ikut naik</span>
+    </div>
+  </section>
+
+  <!-- 5: Laporan -->
+  <section class="scene">
+    <div class="kicker a" data-at="0.05">LAPORAN</div>
+    <h1 class="headline a" data-at="0.2">Omzet, laba bersih, <em>produk terlaris.</em></h1>
+    <div class="stats a" data-at="0.45">
+      <div class="stat"><b>Omzet</b><span>Rp 2,4 jt</span></div>
+      <div class="stat"><b>Laba bersih</b><span>Rp 1,5 jt</span></div>
+      <div class="stat"><b>Margin</b><span>61%</span></div>
+    </div>
+    <div class="chart a" data-at="0.6" data-y="40">
+      <i style="height:38%"></i><i style="height:56%"></i><i style="height:44%"></i>
+      <i style="height:72%"></i><i style="height:64%"></i><i style="height:85%"></i><i style="height:96%"></i>
+    </div>
+    <div class="chips a" data-at="0.95">
+      <span class="chip solid">Ekspor ke Excel</span>
+      <span class="chip">Hitung per rentang tanggal</span>
+    </div>
+  </section>
+
+  <!-- 6: Owner zone -->
+  <section class="scene">
+    <div class="kicker a" data-at="0.05">KHUSUS OWNER</div>
+    <h1 class="headline a" data-at="0.2">Menu owner <em>dikunci PIN.</em></h1>
+    <div class="lock a" data-at="0.5" data-y="50">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#A7E0BC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10" width="16" height="11" rx="3"></rect>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+        <circle cx="12" cy="15.5" r="1.6" fill="#A7E0BC" stroke="none"></circle>
+      </svg>
+    </div>
+    <div class="chips a" data-at="0.8">
+      <span class="chip gold">Owner Zone</span>
+      <span class="chip">Atur stok manual</span>
+      <span class="chip">Menu owner di navigasi samping</span>
+    </div>
+  </section>
+
+  <!-- 7: Offline & sinkron -->
+  <section class="scene">
+    <div class="kicker a" data-at="0.05">OFFLINE &amp; SINKRON</div>
+    <h1 class="headline a" data-at="0.2">Tanpa internet, <em>tetap jalan.</em></h1>
+    <div class="devices a" data-at="0.5" data-y="60">
+      <div class="device"><div class="scr"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="sync">⇄</div>
+      <div class="device"><div class="scr"><i></i><i></i><i></i><i></i><i></i></div></div>
+    </div>
+    <div class="chips a" data-at="0.9">
+      <span class="chip solid">Data di HP sendiri</span>
+      <span class="chip">Sinkron antar HP kasir</span>
+      <span class="chip">Cadangan otomatis</span>
+    </div>
+  </section>
+
+  <!-- 8: CTA -->
+  <section class="scene" style="padding-top: 300px;">
+    <img class="ctaLogo a" src="logo.png" alt="KalysPOS" data-at="0.05" data-y="60">
+    <div class="ctaName a" data-at="0.3">KalysPOS</div>
+    <div class="ctaTag a" data-at="0.55">MUDAH, CEPAT, TERARAH</div>
+    <div class="chips ctaLink a" data-at="0.85">
+      <span class="chip solid">Unduh APK di GitHub</span>
+      <span class="chip">KalysPOS Release</span>
+    </div>
+    <p class="sub a" data-at="1.1" style="margin-top: 44px;">Kasir • Stok Bahan • Pembelian • Laporan</p>
+  </section>
+
+  <div id="progress"><div id="progressFill"></div></div>
+</div>
+
+<script>
+  let TL = [];
+
+  function easeOut(p) { return 1 - Math.pow(1 - p, 3); }
+
+  function initRender(timeline) {
+    TL = timeline;
+    document.body.classList.add('render');
+    window.setTime(0);
+  }
+
+  function setTime(t) {
+    const scenes = document.querySelectorAll('.scene');
+    if (!TL.length) return;
+    let index = TL.length - 1;
+    for (let i = 0; i < TL.length; i++) {
+      if (t < TL[i].end) { index = i; break; }
+    }
+    for (let i = 0; i < scenes.length; i++) {
+      const el = scenes[i];
+      if (i !== index) { el.style.display = 'none'; continue; }
+      el.style.display = 'flex';
+      const local = t - TL[i].start;
+      const left = TL[i].end - t;
+      el.style.opacity = Math.max(0, Math.min(1, left / 0.30));
+      el.querySelectorAll('[data-at]').forEach(function (node) {
+        const at = parseFloat(node.dataset.at || '0');
+        const dur = parseFloat(node.dataset.dur || '0.45');
+        const p = easeOut(Math.max(0, Math.min(1, (local - at) / dur)));
+        const y = (1 - p) * parseFloat(node.dataset.y || '44');
+        const s = 1 - (1 - p) * 0.05;
+        node.style.opacity = p;
+        node.style.transform = 'translateY(' + y.toFixed(2) + 'px) scale(' + s.toFixed(3) + ')';
+      });
+    }
+    const total = TL[TL.length - 1].end || 1;
+    const fill = document.getElementById('progressFill');
+    if (fill) fill.style.width = Math.max(0, Math.min(100, (t / total) * 100)) + '%';
+    const label = document.getElementById('stepLabel');
+    if (label) label.textContent = (index + 1) + ' / ' + TL.length;
+  }
+
+  function fitStage() {
+    const stage = document.getElementById('stage');
+    if (document.body.classList.contains('render')) { stage.style.transform = 'none'; return; }
+    const k = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+    stage.style.transform = 'scale(' + k + ')';
+  }
+
+  (function () {
+    const params = new URLSearchParams(location.search);
+    if (params.get('render') === '1') {
+      document.body.classList.add('render');
+      return;
+    }
+    const count = document.querySelectorAll('.scene').length;
+    TL = Array.from({ length: count }, function (_, i) {
+      return { start: i * 3.2, end: (i + 1) * 3.2 };
+    });
+    window.addEventListener('resize', fitStage);
+    fitStage();
+    const started = performance.now();
+    function loop(now) {
+      const total = TL[TL.length - 1].end;
+      const t = ((now - started) / 1000) % total;
+      setTime(t);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+name: Render Iklan
+
+on:
+  push:
+    paths:
+      - "iklan/**"
+      - ".github/workflows/iklan.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Model VoxCPM2 besar (beberapa GB); simpan di cache supaya render
+      # berikutnya tidak mengunduh ulang.
+      - name: Cache model VoxCPM2
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: voxcpm2-${{ runner.os }}-v1
+
+      - name: Pasang dependensi suara
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir torch==2.5.1 torchaudio==2.5.1 \
+            --index-url https://download.pytorch.org/whl/cpu \
+            --extra-index-url https://pypi.org/simple
+          pip install --no-cache-dir voxcpm soundfile
+
+      - name: Buat voice over (VoxCPM2)
+        timeout-minutes: 110
+        run: python iklan/voice.py
+
+      - name: Pasang Chromium untuk render
+        run: |
+          pip install --no-cache-dir playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Render bingkai iklan
+        timeout-minutes: 40
+        run: python iklan/render.py
+
+      - name: Gabung video 1080x1920
+        run: |
+          ffmpeg -y -framerate 30 -i iklan_build/frames/frame_%05d.jpg \
+            -i iklan_build/voice.wav \
+            -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 30 \
+            -c:a aac -b:a 192k -movflags +faststart -shortest \
+            iklan_build/kalyspos-iklan.mp4
+          ls -lh iklan_build
+
+      - name: Terbitkan ke Rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view iklan --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create iklan --repo "$GITHUB_REPOSITORY" \
+                 --title "Iklan KalysPOS" \
+                 --notes "Video iklan KalysPOS 9:16 dengan voice over VoxCPM2. Unduh kalyspos-iklan.mp4."
+          gh release upload iklan iklan_build/kalyspos-iklan.mp4 iklan_build/voice.wav \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Selesai: https://github.com/$GITHUB_REPOSITORY/releases/download/iklan/kalyspos-iklan.mp4"

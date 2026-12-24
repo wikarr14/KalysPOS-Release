@@ -1,0 +1,42 @@
+{
+  "fps": 30,
+  "voice_design": "(A warm, friendly young Indonesian woman speaking in a natural, clear, cheerful tone, like a product commercial)",
+  "scenes": [
+    {
+      "id": "hook",
+      "voice": "Cukup satu ponsel untuk kasir, stok, sampai laporan keuangan. Kenalin, Kalis Pos."
+    },
+    {
+      "id": "kasir",
+      "voice": "Transaksi cepat, varian dan catatan lengkap, struk langsung tercetak dari printer Bluetooth."
+    },
+    {
+      "id": "bahan",
+      "voice": "Resep per varian membuat stok bahan berkurang otomatis. Stok produk pun ikut sisa bahan."
+    },
+    {
+      "id": "rugi",
+      "voice": "Bahan kedaluwarsa diberi peringatan, bahan terbuang tercatat, dan daftar belanja muncul sendiri."
+    },
+    {
+      "id": "beli",
+      "voice": "Catat pembelian bahan sekali jalan. Harga rata-rata dan HPP produk langsung dihitung."
+    },
+    {
+      "id": "laporan",
+      "voice": "Laporan omzet, laba bersih, dan produk terlaris siap diekspor ke Excel."
+    },
+    {
+      "id": "owner",
+      "voice": "Menu owner dikunci PIN. Owner Zone siap mengatur stok manual kapan pun perlu."
+    },
+    {
+      "id": "offline",
+      "voice": "Jalan tanpa internet, dan ponsel kasir lain ikut sinkron otomatis."
+    },
+    {
+      "id": "cta",
+      "voice": "Kalis Pos. Mudah, Cepat, Terarah. Cari di GitHub, atau hubungi owner."
+    }
+  ]
+}
