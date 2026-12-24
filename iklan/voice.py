@@ -43,12 +43,20 @@ def main():
     for index, scene in enumerate(scenes):
         text = scene["voice"].strip()
         print("Adegan " + str(index + 1) + "/" + str(len(scenes)) + ": " + scene["id"], flush=True)
+        # Versi voxcpm di PyPI belum menerima parameter seed di generate(),
+        # jadi seed diatur langsung lewat torch/numpy sebelum tiap adegan.
+        np.random.seed(42 + index)
+        try:
+            import torch
+
+            torch.manual_seed(42 + index)
+        except Exception:
+            pass
         if index == 0:
             wav = model.generate(
-                text=design + text,
+                text=design + " " + text,
                 cfg_value=2.0,
                 inference_timesteps=10,
-                seed=42,
             )
             wav = np.asarray(wav, dtype=np.float32).reshape(-1)
             sf.write(ref_path, wav, sample_rate, subtype="PCM_16")
@@ -58,7 +66,6 @@ def main():
                 reference_wav_path=ref_path,
                 cfg_value=2.0,
                 inference_timesteps=10,
-                seed=42 + index,
             )
             wav = np.asarray(wav, dtype=np.float32).reshape(-1)
         clips.append(wav)
