@@ -16,10 +16,10 @@ Kode sumber tetap **privat** di repo `Kasir`.
 
 ## Database Google Sheet (Apps Script)
 
-Template backend sinkron ada di folder `gas/` (`Code.gs` dan `README.md`).
-Pembeli menyalin Google Sheet template (link make a copy), menjalankan menu
-**KalysPOS > Pasang database**, lalu Deploy > New deployment > Web app
-(Execute as: Me, Who has access: Anyone) dan menempel URL `/exec` di aplikasi
+Template backend sinkron ada di folder `gas/` (`Code.gs`, `appsscript.json`, dan
+`README.md`). Pembeli menyalin Google Sheet template (link make a copy), lalu
+cukup menjalankan menu **KalysPOS > Pasang** — database dan deployment Web App
+dibuat otomatis dan URL `/exec` muncul di popup untuk ditempel di aplikasi
 menu **Sinkronisasi Cloud**. Tidak perlu Cloudflare atau server lain.
 
 ## License Studio (untuk pemilik)

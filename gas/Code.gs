@@ -3,53 +3,265 @@
  *
  * Cara pakai singkat (lihat Panduan-Pembeli / Panduan-Developer):
  * 1. Salin Google Sheet template (make a copy).
- * 2. Buka di browser desktop, menu KalysPOS > Pasang database.
- * 3. Extensions > Apps Script > Deploy > New deployment > Web app.
- *    Execute as: Me, Who has access: Anyone. Salin URL yang berakhiran /exec.
- * 4. Tempel URL itu di aplikasi KalysPOS menu Sinkronisasi Cloud (atau pindai QR).
+ * 2. Buka di browser desktop, menu KalysPOS > Pasang.
+ * 3. Izinkan akses sekali; script membuat deployment Web App otomatis
+ *    (Execute as: Me, Who has access: Anyone) dan menampilkan URL /exec di popup.
+ * 4. Salin URL itu ke aplikasi KalysPOS menu Sinkronisasi Cloud (atau pindai QR).
  *
  * Script ini tidak memerlukan kunci rahasia: URL /exec itu sendiri yang
  * menghubungkan aplikasi dengan sheet toko. Jangan bagikan URL ke luar toko.
  */
 
 var APP_NAME = 'KalysPOS';
-var APP_VERSION = '1.0';
+var APP_VERSION = '1.1';
 var MAX_DEVICES = 3;
 var MAX_PULL = 200;
 var EVENT_RETENTION_DAYS = 730;
+var GAS_API = 'https://script.googleapis.com/v1';
+var USER_SETTINGS_URL = 'https://script.google.com/home/usersettings';
 
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('KalysPOS')
-    .addItem('Pasang database', 'pasangDatabase')
-    .addItem('Petunjuk deploy Web App', 'petunjukDeploy')
+    .addItem('Pasang', 'pasang')
+    .addItem('Petunjuk deploy manual', 'petunjukDeploy')
     .addToUi();
 }
 
-function pasangDatabase() {
+/**
+ * Menu utama: siapkan database, buat deployment Web App otomatis lewat
+ * Apps Script API, lalu tampilkan popup berisi URL /exec siap salin.
+ */
+function pasang() {
   ensureDatabase_(SpreadsheetApp.getActiveSpreadsheet());
-  SpreadsheetApp.getUi().alert(
-    'Database KalysPOS siap.\n\n' +
-    'Langkah berikutnya (dari browser desktop):\n' +
-    '1. Menu Extensions > Apps Script.\n' +
-    '2. Klik Deploy > New deployment.\n' +
-    '3. Pilih Web app.\n' +
-    '4. Execute as: Me.\n' +
-    '5. Who has access: Anyone.\n' +
-    '6. Klik Deploy, izinkan akses, lalu salin URL yang berakhiran /exec.\n\n' +
-    'Tempel URL itu di aplikasi KalysPOS > Sinkronisasi Cloud, atau pindai QR-nya dari HP lain.'
+  var result = autoDeploy_();
+  showPasangDialog_(result);
+}
+
+/** Dipanggil tombol "Coba lagi" dari popup; mengembalikan hasil ke dialog. */
+function cobaPasang() {
+  ensureDatabase_(SpreadsheetApp.getActiveSpreadsheet());
+  return autoDeploy_();
+}
+
+/** Alias lama supaya menu/tautan lama tetap bekerja. */
+function pasangDatabase() {
+  pasang();
+}
+
+function autoDeploy_() {
+  try {
+    var scriptId = ScriptApp.getScriptId();
+    var existing = findWebApp_(scriptId);
+    if (existing) {
+      PropertiesService.getScriptProperties().setProperty('WEBAPP_URL', existing);
+      return { ok: true, url: existing, reused: true };
+    }
+    var version = apiFetch_(
+      scriptId,
+      '/versions',
+      'post',
+      { description: 'KalysPOS ' + new Date().toISOString() }
+    );
+    var versionNumber = version && version.versionNumber;
+    if (!versionNumber) throw new Error('Gagal membuat versi script.');
+    var deployment = null;
+    try {
+      deployment = apiFetch_(
+        scriptId,
+        '/deployments',
+        'post',
+        {
+          versionNumber: versionNumber,
+          manifestFileName: 'appsscript',
+          description: 'KalysPOS Web App'
+        }
+      );
+    } catch (firstError) {
+      // Sebagian versi API memakai manifest bawaan tanpa nama file eksplisit.
+      try {
+        deployment = apiFetch_(
+          scriptId,
+          '/deployments',
+          'post',
+          { versionNumber: versionNumber, description: 'KalysPOS Web App' }
+        );
+      } catch (secondError) {
+        throw firstError;
+      }
+    }
+    var url = '';
+    var entryPoints = (deployment && deployment.entryPoints) || [];
+    for (var i = 0; i < entryPoints.length; i++) {
+      var ep = entryPoints[i];
+      if (ep && ep.entryPointType === 'WEB_APP' && ep.webApp && ep.webApp.url) {
+        url = ep.webApp.url;
+        break;
+      }
+    }
+    if (!url && deployment && deployment.deploymentId) {
+      url = 'https://script.google.com/macros/s/' + deployment.deploymentId + '/exec';
+    }
+    if (!url) throw new Error('URL Web App tidak ditemukan pada jawaban deployment.');
+    PropertiesService.getScriptProperties().setProperty('WEBAPP_URL', url);
+    return { ok: true, url: url, reused: false };
+  } catch (err) {
+    var message = String(err && err.message ? err.message : err);
+    var apiHint = /Apps Script API|has not been used|disabled|PERMISSION_DENIED|accessNotConfigured/i
+      .test(message);
+    return {
+      ok: false,
+      error: message,
+      apiDisabled: apiHint,
+      enableUrl: USER_SETTINGS_URL
+    };
+  }
+}
+
+function findWebApp_(scriptId) {
+  var data = apiFetch_(scriptId, '/deployments?pageSize=50', 'get', null);
+  var list = (data && data.deployments) || [];
+  for (var i = 0; i < list.length; i++) {
+    var entryPoints = list[i].entryPoints || [];
+    for (var j = 0; j < entryPoints.length; j++) {
+      var ep = entryPoints[j];
+      if (ep && ep.entryPointType === 'WEB_APP' && ep.webApp && ep.webApp.url) {
+        return ep.webApp.url;
+      }
+    }
+  }
+  return '';
+}
+
+function apiFetch_(scriptId, path, method, body) {
+  var options = {
+    method: method || 'get',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  };
+  if (body) {
+    options.contentType = 'application/json';
+    options.payload = JSON.stringify(body);
+  }
+  var response = UrlFetchApp.fetch(
+    GAS_API + '/projects/' + encodeURIComponent(scriptId) + path,
+    options
   );
+  var code = response.getResponseCode();
+  var text = response.getContentText();
+  if (code < 200 || code >= 300) {
+    var detail = text;
+    try {
+      var parsed = JSON.parse(text);
+      if (parsed && parsed.error && parsed.error.message) detail = parsed.error.message;
+    } catch (ignored) {}
+    throw new Error('API ' + code + ': ' + detail);
+  }
+  return text ? JSON.parse(text) : {};
+}
+
+function showPasangDialog_(result) {
+  var html = HtmlService.createHtmlOutput(buildPasangHtml_(result))
+    .setWidth(430)
+    .setHeight(560);
+  SpreadsheetApp.getUi().showModalDialog(html, 'KalysPOS — Pasang');
+}
+
+function buildPasangHtml_(result) {
+  var initialJson = JSON.stringify(result || { ok: false, error: 'Tidak ada jawaban.' })
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+    '<style>' +
+    'body{font-family:Roboto,Arial,sans-serif;color:#1c2b24;margin:0;padding:18px;background:#f6fbf8;font-size:13px;line-height:1.5}' +
+    'h2{color:#0f6b46;margin:0 0 4px;font-size:19px}' +
+    '.sub{color:#4c6358;font-size:11px;margin-bottom:12px}' +
+    '.card{background:#fff;border:1px solid #d5e7dc;border-radius:12px;padding:14px;margin-bottom:12px}' +
+    'label{font-weight:600;font-size:11px;color:#355447;display:block;margin-bottom:4px}' +
+    'input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #b9d4c5;border-radius:8px;font-family:monospace;font-size:11px;color:#123c2a}' +
+    '.btn{display:inline-block;border:0;border-radius:9px;padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer;margin:8px 6px 0 0}' +
+    '.primary{background:#0f7a4c;color:#fff}.ghost{background:#e7f3ec;color:#0f5a3b}' +
+    '.ok{color:#0f6b46}.err{color:#b3261e;background:#fff1f0;border-color:#f3c3bf}' +
+    'a{color:#0b6bcb;word-break:break-all}' +
+    'ol{margin:6px 0 0 18px;padding:0}li{margin:2px 0}' +
+    '.note{font-size:11px;color:#4c6358;margin-top:8px}' +
+    '.hidden{display:none}' +
+    '</style></head><body>' +
+    '<h2>Pasang KalysPOS</h2>' +
+    '<div class="sub">Database dan Web App sinkron disiapkan otomatis.</div>' +
+    '<div id="loading" class="card">Sedang menyiapkan URL /exec…</div>' +
+    '<div id="okBox" class="card hidden">' +
+    '<div class="ok"><b>URL sinkron siap.</b> Salin URL berikut ke aplikasi KalysPOS:</div>' +
+    '<label style="margin-top:10px">URL Web App (/exec)</label>' +
+    '<input id="urlInput" readonly onclick="this.select()">' +
+    '<button class="btn primary" onclick="copyUrl()">Salin URL</button>' +
+    '<a id="openLink" target="_blank" class="btn ghost" style="text-decoration:none">Buka uji URL</a>' +
+    '<div class="note">Tempel di menu <b>Sinkronisasi Cloud</b> pada aplikasi, atau tampilkan QR di HP owner lalu pindai dari HP kasir lain. Jangan bagikan URL ini ke luar toko.</div>' +
+    '</div>' +
+    '<div id="errBox" class="card err hidden">' +
+    '<b id="errTitle">Deploy otomatis belum berhasil.</b>' +
+    '<div id="errText" style="margin-top:6px;font-size:11px"></div>' +
+    '<div id="apiHint" class="hidden" style="margin-top:8px">Aktifkan dulu <b>Google Apps Script API</b> di <a href="' + USER_SETTINGS_URL + '" target="_blank">' + USER_SETTINGS_URL + '</a>, lalu tekan Coba lagi. Bila pesan error menyebut project/console, buka tautan console yang ada di pesan itu lalu klik Enable.</div>' +
+    '<button class="btn primary" id="retryBtn" onclick="retry()">Coba lagi</button>' +
+    '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:11px">Cara manual (cadangan)</summary>' +
+    '<ol><li>Extensions &gt; Apps Script.</li><li>Deploy &gt; New deployment &gt; Web app.</li>' +
+    '<li>Execute as: Me; Who has access: Anyone.</li><li>Deploy, izinkan akses, salin URL berakhiran /exec.</li></ol></details>' +
+    '</div>' +
+    '<div class="note">Butuh izin Google sekali saat pertama memakai menu ini.</div>' +
+    '<script>' +
+    'var current=null;' +
+    'function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}' +
+    'function linkify(s){return esc(s).replace(/(https?:\\/\\/[^\\s]+)/g,"<a href=\\"$1\\" target=\\"_blank\\">$1</a>");}' +
+    'function render(res){' +
+    'current=res;' +
+    'document.getElementById("loading").className="card hidden";' +
+    'if(res&&res.ok){' +
+    'document.getElementById("errBox").className="card err hidden";' +
+    'document.getElementById("okBox").className="card";' +
+    'document.getElementById("urlInput").value=res.url||"";' +
+    'document.getElementById("openLink").href=res.url||"#";' +
+    '}else{' +
+    'document.getElementById("okBox").className="card hidden";' +
+    'document.getElementById("errBox").className="card err";' +
+    'document.getElementById("errText").innerHTML=linkify((res&&res.error)?res.error:"Terjadi kesalahan.");' +
+    'document.getElementById("apiHint").className=(res&&res.apiDisabled)?"":"hidden";' +
+    '}}' +
+    'function copyUrl(){' +
+    'var input=document.getElementById("urlInput");' +
+    'if(!input.value)return;' +
+    'input.select();input.setSelectionRange(0,99999);' +
+    'var done=false;' +
+    'try{done=document.execCommand("copy");}catch(e){}' +
+    'if(!done&&navigator.clipboard){navigator.clipboard.writeText(input.value);}' +
+    'var btn=document.querySelector("#okBox .primary");btn.textContent="Tersalin";' +
+    'setTimeout(function(){btn.textContent="Salin URL";},1800);' +
+    '}' +
+    'function retry(){' +
+    'document.getElementById("loading").className="card";' +
+    'document.getElementById("okBox").className="card hidden";' +
+    'document.getElementById("errBox").className="card err hidden";' +
+    'var b=document.getElementById("retryBtn");b.disabled=true;b.textContent="Memproses…";' +
+    'google.script.run.withSuccessHandler(function(res){b.disabled=false;b.textContent="Coba lagi";render(res);})' +
+    '.withFailureHandler(function(err){b.disabled=false;b.textContent="Coba lagi";render({ok:false,error:String(err&&err.message?err.message:err)});})' +
+    '.cobaPasang();' +
+    '}' +
+    'render(' + initialJson + ');' +
+    '</script></body></html>';
 }
 
 function petunjukDeploy() {
   SpreadsheetApp.getUi().alert(
-    'Deploy Web App KalysPOS:\n\n' +
-    '1. Extensions > Apps Script.\n' +
-    '2. Deploy > New deployment > pilih Web app.\n' +
-    '3. Execute as: Me.\n' +
-    '4. Who has access: Anyone.\n' +
-    '5. Deploy, izinkan akses, salin URL berakhiran /exec.\n\n' +
-    'Tempel URL itu di aplikasi KalysPOS menu Sinkronisasi Cloud.\n' +
+    'Cara memasang KalysPOS:\n\n' +
+    '1. Klik menu KalysPOS > Pasang.\n' +
+    '2. Izinkan akses Google sekali saat diminta.\n' +
+    '3. URL /exec muncul di popup — tekan Salin URL.\n' +
+    '4. Tempel di aplikasi KalysPOS menu Sinkronisasi Cloud (atau pindai QR).\n\n' +
+    'Jika popup meminta mengaktifkan Google Apps Script API, buka:\n' +
+    USER_SETTINGS_URL + '\n\n' +
+    'Deploy manual (cadangan):\n' +
+    'Extensions > Apps Script > Deploy > New deployment > Web app >\n' +
+    'Execute as: Me, Who has access: Anyone > Deploy > salin URL /exec.\n\n' +
     'Jika kode ini diperbarui, lakukan Deploy > Manage deployments > Edit > Version: New version.'
   );
 }
