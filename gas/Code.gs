@@ -230,12 +230,15 @@ function pullEvents_(ss, room, device, since) {
   var lastRow = sh.getLastRow();
   if (lastRow <= 1) return [];
   var values = sh.getRange(2, 1, lastRow - 1, 6).getValues();
+  // Selisih jam antar HP bisa membuat createdAt sedikit lebih lama; beri
+  // kelonggaran 10 menit. Aplikasi menyaring duplikat lewat id peristiwa.
+  var sinceSafe = since - 600000;
   var list = [];
   for (var i = 0; i < values.length; i++) {
     var row = values[i];
     if (String(row[5]) !== room) continue;
     var createdAt = Number(row[1] || 0);
-    if (createdAt < since) continue;
+    if (createdAt < sinceSafe) continue;
     var rowDevice = String(row[4] || '');
     if (device && rowDevice === device) continue;
     list.push({
