@@ -14,6 +14,14 @@ Kode sumber tetap **privat** di repo `Kasir`.
 - Pemilik repo Kasir cukup menambah token itu sekali; tidak ada langkah manual
   setiap kali merilis.
 
+## Database Google Sheet (Apps Script)
+
+Template backend sinkron ada di folder `gas/` (`Code.gs` dan `README.md`).
+Pembeli menyalin Google Sheet template (link make a copy), menjalankan menu
+**KalysPOS > Pasang database**, lalu Deploy > New deployment > Web app
+(Execute as: Me, Who has access: Anyone) dan menempel URL `/exec` di aplikasi
+menu **Sinkronisasi Cloud**. Tidak perlu Cloudflare atau server lain.
+
 ## License Studio (untuk pemilik)
 
 Studio lisensi ada di folder `studio/` repo ini dan **bisa langsung dibuka online
