@@ -1,6 +1,1 @@
-{
-  "code": 143,
-  "name": "2.1.143",
-  "notes": "Rilis otomatis dari commit 5080f3fc956b245414a70efc6c5bb122785ac290",
-  "apkUrl": "https://github.com/wikarr14/KalysPOS-Release/releases/download/v143/kalyspos.apk"
-}
+{"code": 147, "name": "2.1.147", "notes": "Perbaikan dan peningkatan KalysPOS:\n\n- Nota yang dibatalkan atau dihapus di satu HP kini ikut hilang dari daftar transaksi di HP lain setelah sinkron berikutnya.\n- Kirim ulang data di Sinkronisasi Cloud mengirim seluruh arsip tanpa duplikat dan menampilkan progres.\n- Daftar perangkat menampilkan versi aplikasi tiap HP dan memperingatkan bila ada HP dengan versi lama.\n- Log sinkron lama dipangkas otomatis agar aplikasi tetap ringan.\n- Layar berat dimuat saat dibuka sehingga pindah menu terasa lebih cepat.\n- QR nota di struk bisa diaktifkan atau dimatikan di Setelan > Struk.\n- Target omzet harian, getar dan bunyi halus saat transaksi, kartu \"Siapkan toko\", serta catatan pembaruan di layar unduh.", "apkUrl": "https://github.com/wikarr14/KalysPOS-Release/releases/download/v147/kalyspos.apk"}
