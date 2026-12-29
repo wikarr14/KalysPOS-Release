@@ -82,7 +82,16 @@ input.tx{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px
 (function(){
 "use strict";
 var P=new URLSearchParams(location.search);
-var ROOM=(P.get("r")||"").trim(), MEJA=(P.get("t")||"").trim(), API=(P.get("u")||"").trim();
+function safeApi(value){
+  var v=String(value||"").trim();
+  if(!v)return "";
+  try{
+    var u=new URL(v);
+    if(u.protocol!=="https:"||u.hostname!=="script.google.com")return "";
+    return v;
+  }catch(e){return "";}
+}
+var ROOM=(P.get("r")||"").trim(), MEJA=(P.get("t")||"").trim(), API=safeApi(P.get("u"));
 var S={toko:null,menu:[],cart:[],cat:"Semua",method:"kasir",order:null,lastStatus:"",picker:null,timer:null};
 var cartKey="kt_cart_"+ROOM+"_"+MEJA;
 function rp(v){return "Rp "+(Number(v)||0).toLocaleString("id-ID");}
@@ -275,6 +284,10 @@ function boot(){
     if(!res||!res.ok){throw new Error((res&&res.error)||"Menu tidak bisa dimuat");}
     S.toko=res.toko||{};S.menu=res.menu||[];
     if(S.toko.storeName)document.title=S.toko.storeName+" — Pesan di Meja";
+    if(S.toko.tableQrEnabled===false){
+      view('<div class="msg"><span class="pill brand">KalysPOS</span><h1>Pesanan meja dinonaktifkan</h1><p>Silakan pesan langsung ke kasir.</p></div>');
+      renderHeader();return;
+    }
     if(!S.menu.length){view('<div class="msg"><span class="pill brand">KalysPOS</span><h1>Menu belum tersedia</h1><p>Belum ada produk yang bisa dipesan. Silakan tanyakan ke kasir.</p></div>');renderHeader();return;}
     renderMenu();
   }).catch(function(err){

@@ -12,7 +12,7 @@
  */
 
 var APP_NAME = 'KalysPOS';
-var APP_VERSION = '1.5';
+var APP_VERSION = '1.6';
 var MAX_DEVICES = 3;
 var MAX_PULL = 200;
 var EVENT_RETENTION_DAYS = 730;
@@ -151,7 +151,10 @@ function doGet(e) {
     }
     return json_({ ok: false, error: 'Halaman tidak dikenal: ' + page });
   } catch (err) {
-    return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+    return respond_((e && e.parameter) || {}, {
+      ok: false,
+      error: String(err && err.message ? err.message : err)
+    });
   }
 }
 
@@ -571,7 +574,35 @@ function readToko_(ss, room) {
 
 function readMenuForCustomer_(ss, room) {
   ensureStoreFromHistory_(ss, room);
+  return readMenuData_(ss, room);
+}
+
+/** Total qty per nama menu dari pesanan meja yang belum lunas/batal. */
+function pendingTableQty_(ss, room) {
+  var out = {};
+  var rows = sheetRows_(ss.getSheetByName('Pesanan'));
+  for (var i = Math.max(0, rows.length - 500); i < rows.length; i++) {
+    var row = rows[i];
+    if (String(row[1]) !== room) continue;
+    var status = String(row[8] || 'baru').toLowerCase();
+    if (status !== 'baru' && status !== 'dikonfirmasi') continue;
+    var items = [];
+    try { items = JSON.parse(String(row[9] || '[]')) || []; } catch (err) { items = []; }
+    for (var j = 0; j < items.length; j++) {
+      var item = items[j] || {};
+      var name = clean_(item.name).toLowerCase();
+      var qty = Math.floor(Number(item.qty || 0));
+      if (!name || qty <= 0) continue;
+      out[name] = (out[name] || 0) + qty;
+    }
+  }
+  return out;
+}
+
+/** Katalog pelanggan: stok dikurangi pesanan meja yang masih aktif. */
+function readMenuData_(ss, room) {
   var toko = readToko_(ss, room);
+  var pending = pendingTableQty_(ss, room);
   var rows = sheetRows_(ss.getSheetByName('Menu'));
   var menu = [];
   for (var i = 0; i < rows.length; i++) {
@@ -579,12 +610,13 @@ function readMenuForCustomer_(ss, room) {
     if (String(rows[i][5]).toLowerCase() !== 'true') continue;
     var name = clean_(rows[i][1]);
     if (!name) continue;
+    var stock = Number(rows[i][6] || 0) - (pending[name.toLowerCase()] || 0);
     menu.push({
       name: name,
       category: clean_(rows[i][2]) || 'Umum',
       price: Number(rows[i][3] || 0),
       options: clean_(rows[i][4]),
-      stock: Number(rows[i][6] || 0)
+      stock: stock > 0 ? stock : 0
     });
   }
   menu.sort(function (a, b) {
@@ -605,19 +637,20 @@ function createOrder_(ss, data) {
   if (!meja) return { ok: false, error: 'Meja belum dipilih' };
   if (!items.length) return { ok: false, error: 'Keranjang masih kosong' };
   if (items.length > 60) return { ok: false, error: 'Terlalu banyak item' };
-  var typed = readMenuForCustomer_(ss, room);
-  if (typed.toko.tableQrEnabled === false) {
-    return { ok: false, error: 'Pesanan meja sedang dinonaktifkan' };
-  }
-  if (typed.toko.tables.length && typed.toko.tables.indexOf(meja) < 0) {
-    return { ok: false, error: 'Meja tidak terdaftar di toko' };
-  }
-  if (metode === 'qris' && !typed.toko.qrPayUrl) {
-    return { ok: false, error: 'QRIS belum diatur; pilih bayar di kasir' };
-  }
+  ensureStoreFromHistory_(ss, room);
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return { ok: false, error: 'Server sibuk, coba lagi' };
   try {
+    var typed = readMenuData_(ss, room);
+    if (typed.toko.tableQrEnabled === false) {
+      return { ok: false, error: 'Pesanan meja sedang dinonaktifkan' };
+    }
+    if (typed.toko.tables.length && typed.toko.tables.indexOf(meja) < 0) {
+      return { ok: false, error: 'Meja tidak terdaftar di toko' };
+    }
+    if (metode === 'qris' && !typed.toko.qrPayUrl) {
+      return { ok: false, error: 'QRIS belum diatur; pilih bayar di kasir' };
+    }
     var now = Date.now();
     var cleanItems = [];
     var total = 0;
@@ -631,6 +664,15 @@ function createOrder_(ss, data) {
       if (!found) return { ok: false, error: 'Menu tidak tersedia: ' + name };
       var qty = Math.floor(Number(item.qty || 0));
       if (!(qty >= 1) || qty > 99) return { ok: false, error: 'Jumlah tidak valid: ' + name };
+      var available = Number(found.stock || 0);
+      if (qty > available) {
+        return {
+          ok: false,
+          error: available <= 0
+            ? ('Stok habis: ' + found.name)
+            : ('Stok ' + found.name + ' tinggal ' + available)
+        };
+      }
       var price = Number(found.price || 0);
       total += price * qty;
       cleanItems.push({
