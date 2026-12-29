@@ -12,7 +12,7 @@
  */
 
 var APP_NAME = 'KalysPOS';
-var APP_VERSION = '1.4';
+var APP_VERSION = '1.5';
 var MAX_DEVICES = 3;
 var MAX_PULL = 200;
 var EVENT_RETENTION_DAYS = 730;
@@ -429,7 +429,7 @@ function applyEventsToStore_(ss, room, events) {
     } else if (type === 'settings') {
       var keys = [
         'storeName', 'address', 'phone', 'taxPercent', 'servicePercent',
-        'tables', 'tempOptions', 'sugarOptions', 'qrPayUrl'
+        'tables', 'tempOptions', 'sugarOptions', 'qrPayUrl', 'tableQrEnabled'
       ];
       for (var k = 0; k < keys.length; k++) {
         if (data[keys[k]] === undefined) continue;
@@ -507,7 +507,7 @@ function ensureStoreFromHistory_(ss, room) {
       } else if (events[j].type === 'settings') {
         var keys = [
           'storeName', 'address', 'phone', 'taxPercent', 'servicePercent',
-          'tables', 'tempOptions', 'sugarOptions', 'qrPayUrl'
+          'tables', 'tempOptions', 'sugarOptions', 'qrPayUrl', 'tableQrEnabled'
         ];
         for (var k = 0; k < keys.length; k++) {
           if (data[keys[k]] === undefined) continue;
@@ -548,7 +548,7 @@ function ensureStoreFromHistory_(ss, room) {
 function readToko_(ss, room) {
   var out = {
     storeName: '', address: '', phone: '', taxPercent: 0, servicePercent: 0,
-    tables: [], tempOptions: '', sugarOptions: '', qrPayUrl: ''
+    tables: [], tempOptions: '', sugarOptions: '', qrPayUrl: '', tableQrEnabled: true
   };
   var rows = sheetRows_(ss.getSheetByName('Toko'));
   for (var i = 0; i < rows.length; i++) {
@@ -557,6 +557,8 @@ function readToko_(ss, room) {
     var value = rows[i][2];
     if (key === 'taxPercent' || key === 'servicePercent') {
       out[key] = Number(value || 0) || 0;
+    } else if (key === 'tableQrEnabled') {
+      out.tableQrEnabled = String(value).toLowerCase() !== 'false';
     } else if (key === 'tables') {
       out.tables = String(value || '').split(',').map(function (v) { return String(v).trim(); })
         .filter(function (v) { return v; });
@@ -604,6 +606,9 @@ function createOrder_(ss, data) {
   if (!items.length) return { ok: false, error: 'Keranjang masih kosong' };
   if (items.length > 60) return { ok: false, error: 'Terlalu banyak item' };
   var typed = readMenuForCustomer_(ss, room);
+  if (typed.toko.tableQrEnabled === false) {
+    return { ok: false, error: 'Pesanan meja sedang dinonaktifkan' };
+  }
   if (typed.toko.tables.length && typed.toko.tables.indexOf(meja) < 0) {
     return { ok: false, error: 'Meja tidak terdaftar di toko' };
   }
