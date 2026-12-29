@@ -3,22 +3,19 @@
  *
  * Cara pakai singkat (lihat Panduan-Pembeli / Panduan-Developer):
  * 1. Salin Google Sheet template (make a copy).
- * 2. Buka di browser desktop, menu KalysPOS > Pasang.
- * 3. Izinkan akses sekali; script membuat deployment Web App otomatis
- *    (Execute as: Me, Who has access: Anyone) dan menampilkan URL /exec di popup.
- * 4. Salin URL itu ke aplikasi KalysPOS menu Sinkronisasi Cloud (atau pindai QR).
+ * 2. Buka menu KalysPOS > Pasang untuk menyiapkan tab database.
+ * 3. Ikuti panduan di popup untuk membuat deployment Web App manual.
+ * 4. Salin URL /exec ke aplikasi KalysPOS menu Sinkronisasi Cloud (QR dapat dipindai kamera HP lain).
  *
  * Script ini tidak memerlukan kunci rahasia: URL /exec itu sendiri yang
  * menghubungkan aplikasi dengan sheet toko. Jangan bagikan URL ke luar toko.
  */
 
 var APP_NAME = 'KalysPOS';
-var APP_VERSION = '1.1';
+var APP_VERSION = '1.2';
 var MAX_DEVICES = 3;
 var MAX_PULL = 200;
 var EVENT_RETENTION_DAYS = 730;
-var GAS_API = 'https://script.googleapis.com/v1';
-var USER_SETTINGS_URL = 'https://script.google.com/home/usersettings';
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -28,20 +25,10 @@ function onOpen() {
     .addToUi();
 }
 
-/**
- * Menu utama: siapkan database, buat deployment Web App otomatis lewat
- * Apps Script API, lalu tampilkan popup berisi URL /exec siap salin.
- */
+/** Siapkan database dan tampilkan panduan deploy manual. */
 function pasang() {
   ensureDatabase_(SpreadsheetApp.getActiveSpreadsheet());
-  var result = autoDeploy_();
-  showPasangDialog_(result);
-}
-
-/** Dipanggil tombol "Coba lagi" dari popup; mengembalikan hasil ke dialog. */
-function cobaPasang() {
-  ensureDatabase_(SpreadsheetApp.getActiveSpreadsheet());
-  return autoDeploy_();
+  showPasangDialog_();
 }
 
 /** Alias lama supaya menu/tautan lama tetap bekerja. */
@@ -49,220 +36,46 @@ function pasangDatabase() {
   pasang();
 }
 
-function autoDeploy_() {
-  try {
-    var scriptId = ScriptApp.getScriptId();
-    var existing = findWebApp_(scriptId);
-    if (existing) {
-      PropertiesService.getScriptProperties().setProperty('WEBAPP_URL', existing);
-      return { ok: true, url: existing, reused: true };
-    }
-    var version = apiFetch_(
-      scriptId,
-      '/versions',
-      'post',
-      { description: 'KalysPOS ' + new Date().toISOString() }
-    );
-    var versionNumber = version && version.versionNumber;
-    if (!versionNumber) throw new Error('Gagal membuat versi script.');
-    var deployment = null;
-    try {
-      deployment = apiFetch_(
-        scriptId,
-        '/deployments',
-        'post',
-        {
-          versionNumber: versionNumber,
-          manifestFileName: 'appsscript',
-          description: 'KalysPOS Web App'
-        }
-      );
-    } catch (firstError) {
-      // Sebagian versi API memakai manifest bawaan tanpa nama file eksplisit.
-      try {
-        deployment = apiFetch_(
-          scriptId,
-          '/deployments',
-          'post',
-          { versionNumber: versionNumber, description: 'KalysPOS Web App' }
-        );
-      } catch (secondError) {
-        throw firstError;
-      }
-    }
-    var url = '';
-    var entryPoints = (deployment && deployment.entryPoints) || [];
-    for (var i = 0; i < entryPoints.length; i++) {
-      var ep = entryPoints[i];
-      if (ep && ep.entryPointType === 'WEB_APP' && ep.webApp && ep.webApp.url) {
-        url = ep.webApp.url;
-        break;
-      }
-    }
-    if (!url && deployment && deployment.deploymentId) {
-      url = 'https://script.google.com/macros/s/' + deployment.deploymentId + '/exec';
-    }
-    if (!url) throw new Error('URL Web App tidak ditemukan pada jawaban deployment.');
-    PropertiesService.getScriptProperties().setProperty('WEBAPP_URL', url);
-    return { ok: true, url: url, reused: false };
-  } catch (err) {
-    var message = String(err && err.message ? err.message : err);
-    var apiHint = /Apps Script API|has not been used|disabled|PERMISSION_DENIED|accessNotConfigured/i
-      .test(message);
-    return {
-      ok: false,
-      error: message,
-      apiDisabled: apiHint,
-      enableUrl: USER_SETTINGS_URL
-    };
-  }
-}
-
-function findWebApp_(scriptId) {
-  var data = apiFetch_(scriptId, '/deployments?pageSize=50', 'get', null);
-  var list = (data && data.deployments) || [];
-  for (var i = 0; i < list.length; i++) {
-    var entryPoints = list[i].entryPoints || [];
-    for (var j = 0; j < entryPoints.length; j++) {
-      var ep = entryPoints[j];
-      if (ep && ep.entryPointType === 'WEB_APP' && ep.webApp && ep.webApp.url) {
-        return ep.webApp.url;
-      }
-    }
-  }
-  return '';
-}
-
-function apiFetch_(scriptId, path, method, body) {
-  var options = {
-    method: method || 'get',
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-    muteHttpExceptions: true
-  };
-  if (body) {
-    options.contentType = 'application/json';
-    options.payload = JSON.stringify(body);
-  }
-  var response = UrlFetchApp.fetch(
-    GAS_API + '/projects/' + encodeURIComponent(scriptId) + path,
-    options
-  );
-  var code = response.getResponseCode();
-  var text = response.getContentText();
-  if (code < 200 || code >= 300) {
-    var detail = text;
-    try {
-      var parsed = JSON.parse(text);
-      if (parsed && parsed.error && parsed.error.message) detail = parsed.error.message;
-    } catch (ignored) {}
-    throw new Error('API ' + code + ': ' + detail);
-  }
-  return text ? JSON.parse(text) : {};
-}
-
-function showPasangDialog_(result) {
-  var html = HtmlService.createHtmlOutput(buildPasangHtml_(result))
+function showPasangDialog_() {
+  var html = HtmlService.createHtmlOutput(buildPasangHtml_())
     .setWidth(430)
-    .setHeight(560);
-  SpreadsheetApp.getUi().showModalDialog(html, 'KalysPOS — Pasang');
+    .setHeight(430);
+  SpreadsheetApp.getUi().showModalDialog(html, 'KalysPOS — Petunjuk Pasang');
 }
 
-function buildPasangHtml_(result) {
-  var initialJson = JSON.stringify(result || { ok: false, error: 'Tidak ada jawaban.' })
-    .replace(/</g, '\\u003c')
-    .replace(/>/g, '\\u003e')
-    .replace(/&/g, '\\u0026');
+function buildPasangHtml_() {
   return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
     '<style>' +
     'body{font-family:Roboto,Arial,sans-serif;color:#1c2b24;margin:0;padding:18px;background:#f6fbf8;font-size:13px;line-height:1.5}' +
-    'h2{color:#0f6b46;margin:0 0 4px;font-size:19px}' +
-    '.sub{color:#4c6358;font-size:11px;margin-bottom:12px}' +
-    '.card{background:#fff;border:1px solid #d5e7dc;border-radius:12px;padding:14px;margin-bottom:12px}' +
-    'label{font-weight:600;font-size:11px;color:#355447;display:block;margin-bottom:4px}' +
-    'input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #b9d4c5;border-radius:8px;font-family:monospace;font-size:11px;color:#123c2a}' +
-    '.btn{display:inline-block;border:0;border-radius:9px;padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer;margin:8px 6px 0 0}' +
-    '.primary{background:#0f7a4c;color:#fff}.ghost{background:#e7f3ec;color:#0f5a3b}' +
-    '.ok{color:#0f6b46}.err{color:#b3261e;background:#fff1f0;border-color:#f3c3bf}' +
-    'a{color:#0b6bcb;word-break:break-all}' +
-    'ol{margin:6px 0 0 18px;padding:0}li{margin:2px 0}' +
-    '.note{font-size:11px;color:#4c6358;margin-top:8px}' +
-    '.hidden{display:none}' +
+    'h2{color:#0f6b46;margin:0 0 8px;font-size:19px}' +
+    '.card{background:#fff;border:1px solid #d5e7dc;border-radius:12px;padding:14px}' +
+    'ol{margin:8px 0 0 20px;padding:0}li{margin:5px 0}' +
+    '.note{font-size:11px;color:#4c6358;margin-top:12px}' +
     '</style></head><body>' +
     '<h2>Pasang KalysPOS</h2>' +
-    '<div class="sub">Database dan Web App sinkron disiapkan otomatis.</div>' +
-    '<div id="loading" class="card">Sedang menyiapkan URL /exec…</div>' +
-    '<div id="okBox" class="card hidden">' +
-    '<div class="ok"><b>URL sinkron siap.</b> Salin URL berikut ke aplikasi KalysPOS:</div>' +
-    '<label style="margin-top:10px">URL Web App (/exec)</label>' +
-    '<input id="urlInput" readonly onclick="this.select()">' +
-    '<button class="btn primary" onclick="copyUrl()">Salin URL</button>' +
-    '<a id="openLink" target="_blank" class="btn ghost" style="text-decoration:none">Buka uji URL</a>' +
-    '<div class="note">Tempel di menu <b>Sinkronisasi Cloud</b> pada aplikasi, atau tampilkan QR di HP owner lalu pindai dari HP kasir lain. Jangan bagikan URL ini ke luar toko.</div>' +
-    '</div>' +
-    '<div id="errBox" class="card err hidden">' +
-    '<b id="errTitle">Deploy otomatis belum berhasil.</b>' +
-    '<div id="errText" style="margin-top:6px;font-size:11px"></div>' +
-    '<div id="apiHint" class="hidden" style="margin-top:8px">Aktifkan dulu <b>Google Apps Script API</b> di <a href="' + USER_SETTINGS_URL + '" target="_blank">' + USER_SETTINGS_URL + '</a>, lalu tekan Coba lagi. Bila pesan error menyebut project/console, buka tautan console yang ada di pesan itu lalu klik Enable.</div>' +
-    '<button class="btn primary" id="retryBtn" onclick="retry()">Coba lagi</button>' +
-    '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:11px">Cara manual (cadangan)</summary>' +
-    '<ol><li>Extensions &gt; Apps Script.</li><li>Deploy &gt; New deployment &gt; Web app.</li>' +
-    '<li>Execute as: Me; Who has access: Anyone.</li><li>Deploy, izinkan akses, salin URL berakhiran /exec.</li></ol></details>' +
-    '</div>' +
-    '<div class="note">Butuh izin Google sekali saat pertama memakai menu ini.</div>' +
-    '<script>' +
-    'var current=null;' +
-    'function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}' +
-    'function linkify(s){return esc(s).replace(/(https?:\\/\\/[^\\s]+)/g,"<a href=\\"$1\\" target=\\"_blank\\">$1</a>");}' +
-    'function render(res){' +
-    'current=res;' +
-    'document.getElementById("loading").className="card hidden";' +
-    'if(res&&res.ok){' +
-    'document.getElementById("errBox").className="card err hidden";' +
-    'document.getElementById("okBox").className="card";' +
-    'document.getElementById("urlInput").value=res.url||"";' +
-    'document.getElementById("openLink").href=res.url||"#";' +
-    '}else{' +
-    'document.getElementById("okBox").className="card hidden";' +
-    'document.getElementById("errBox").className="card err";' +
-    'document.getElementById("errText").innerHTML=linkify((res&&res.error)?res.error:"Terjadi kesalahan.");' +
-    'document.getElementById("apiHint").className=(res&&res.apiDisabled)?"":"hidden";' +
-    '}}' +
-    'function copyUrl(){' +
-    'var input=document.getElementById("urlInput");' +
-    'if(!input.value)return;' +
-    'input.select();input.setSelectionRange(0,99999);' +
-    'var done=false;' +
-    'try{done=document.execCommand("copy");}catch(e){}' +
-    'if(!done&&navigator.clipboard){navigator.clipboard.writeText(input.value);}' +
-    'var btn=document.querySelector("#okBox .primary");btn.textContent="Tersalin";' +
-    'setTimeout(function(){btn.textContent="Salin URL";},1800);' +
-    '}' +
-    'function retry(){' +
-    'document.getElementById("loading").className="card";' +
-    'document.getElementById("okBox").className="card hidden";' +
-    'document.getElementById("errBox").className="card err hidden";' +
-    'var b=document.getElementById("retryBtn");b.disabled=true;b.textContent="Memproses…";' +
-    'google.script.run.withSuccessHandler(function(res){b.disabled=false;b.textContent="Coba lagi";render(res);})' +
-    '.withFailureHandler(function(err){b.disabled=false;b.textContent="Coba lagi";render({ok:false,error:String(err&&err.message?err.message:err)});})' +
-    '.cobaPasang();' +
-    '}' +
-    'render(' + initialJson + ');' +
-    '</script></body></html>';
+    '<div class="card">Tab database sudah disiapkan. Untuk membuat URL Web App, ikuti langkah berikut:' +
+    '<ol>' +
+    '<li>Di Google Sheet, buka <b>Extensions &gt; Apps Script</b>.</li>' +
+    '<li>Di editor, pilih <b>Deploy &gt; New deployment</b>.</li>' +
+    '<li>Pilih jenis <b>Web app</b>.</li>' +
+    '<li>Atur <b>Execute as: Me</b> dan <b>Who has access: Anyone</b>.</li>' +
+    '<li>Tekan <b>Deploy</b>, lalu salin URL yang berakhiran <code>/exec</code>.</li>' +
+    '<li>Tempel URL tersebut di aplikasi KalysPOS &gt; Sinkronisasi Cloud.</li>' +
+    '</ol></div>' +
+    '<div class="note">Jika script diperbarui setelah deployment, buka Deploy &gt; Manage deployments &gt; Edit, pilih New version, lalu deploy kembali.</div>' +
+    '</body></html>';
 }
 
 function petunjukDeploy() {
   SpreadsheetApp.getUi().alert(
-    'Cara memasang KalysPOS:\n\n' +
-    '1. Klik menu KalysPOS > Pasang.\n' +
-    '2. Izinkan akses Google sekali saat diminta.\n' +
-    '3. URL /exec muncul di popup — tekan Salin URL.\n' +
-    '4. Tempel di aplikasi KalysPOS menu Sinkronisasi Cloud (atau pindai QR).\n\n' +
-    'Jika popup meminta mengaktifkan Google Apps Script API, buka:\n' +
-    USER_SETTINGS_URL + '\n\n' +
-    'Deploy manual (cadangan):\n' +
-    'Extensions > Apps Script > Deploy > New deployment > Web app >\n' +
-    'Execute as: Me, Who has access: Anyone > Deploy > salin URL /exec.\n\n' +
-    'Jika kode ini diperbarui, lakukan Deploy > Manage deployments > Edit > Version: New version.'
+    'Panduan deploy Web App KalysPOS:\n\n' +
+    '1. Di Google Sheet, buka Extensions > Apps Script.\n' +
+    '2. Di editor, pilih Deploy > New deployment.\n' +
+    '3. Pilih Web app.\n' +
+    '4. Atur Execute as: Me dan Who has access: Anyone.\n' +
+    '5. Tekan Deploy, lalu salin URL yang berakhiran /exec.\n' +
+    '6. Tempel URL di aplikasi KalysPOS > Sinkronisasi Cloud.\n\n' +
+    'Untuk memperbarui deployment: Deploy > Manage deployments > Edit > New version.'
   );
 }
 
@@ -270,6 +83,10 @@ function ensureDatabase_(ss) {
   ensureSheet_(ss, 'Sinkron', ['id', 'createdAt', 'type', 'payload', 'device', 'room']);
   ensureSheet_(ss, 'Perangkat', ['room', 'device', 'terakhir']);
   ensureSheet_(ss, 'Lisensi', ['waktu', 'serial', 'room', 'device']);
+  // Tabel untuk halaman pesanan meja (Order di Table).
+  ensureSheet_(ss, 'Menu', ['room', 'name', 'category', 'price', 'options', 'active', 'stock', 'updatedAt']);
+  ensureSheet_(ss, 'Toko', ['room', 'key', 'value', 'updatedAt']);
+  ensureSheet_(ss, 'Pesanan', ['id', 'room', 'createdAt', 'updatedAt', 'meja', 'nama', 'metode', 'total', 'status', 'items']);
 }
 
 function ensureSheet_(ss, name, headers) {
@@ -309,6 +126,29 @@ function doGet(e) {
       ensureDatabase_(ssDev);
       return json_({ ok: true, devices: listDevices_(ssDev, roomDev) });
     }
+    // --- Halaman pesanan meja (publik memakai kode ruang toko).
+    if (page === 'menu') {
+      var roomMenu = clean_(p.toko || p.room || '');
+      if (!roomMenu) return json_({ ok: false, error: 'Kode toko kosong' });
+      var ssMenu = SpreadsheetApp.getActiveSpreadsheet();
+      ensureDatabase_(ssMenu);
+      var typed = readMenuForCustomer_(ssMenu, roomMenu);
+      return respond_(p, { ok: true, toko: typed.toko, menu: typed.menu });
+    }
+    if (page === 'order') {
+      var roomOrder = clean_(p.toko || p.room || '');
+      var idOrder = clean_(p.id || '');
+      if (!roomOrder || !idOrder) return json_({ ok: false, error: 'Data pesanan belum lengkap' });
+      var ssOrder = SpreadsheetApp.getActiveSpreadsheet();
+      ensureDatabase_(ssOrder);
+      var found = findOrder_(ssOrder, roomOrder, idOrder);
+      return respond_(p, found ? { ok: true, order: found } : { ok: false, error: 'Pesanan tidak ditemukan' });
+    }
+    if (page === 'order_create') {
+      var payload = {};
+      try { payload = JSON.parse(String(p.d || '{}')); } catch (errParse) { payload = {}; }
+      return respond_(p, createOrder_(SpreadsheetApp.getActiveSpreadsheet(), payload));
+    }
     return json_({ ok: false, error: 'Halaman tidak dikenal: ' + page });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -322,6 +162,10 @@ function doPost(e) {
     if (action === 'events_push') return handlePush_(data);
     if (action === 'device_remove') return handleRemoveDevice_(data);
     if (action === 'license') return handleLicense_(data);
+    if (action === 'order_list') return handleOrderList_(data);
+    if (action === 'order_status') return handleOrderStatus_(data);
+    if (action === 'order_create') return handleOrderCreate_(data);
+    if (action === 'qris_upload') return handleQrisUpload_(data);
     if (action === 'summary' || action === 'ack') {
       return json_({ ok: true, synced: 0 });
     }
@@ -377,11 +221,13 @@ function handlePush_(data) {
       }
     }
     var toAppend = [];
+    var accepted = [];
     for (var j = 0; j < events.length; j++) {
       var ev = events[j] || {};
       var id = String(ev.id || '');
       if (!id || existing[id]) continue;
       existing[id] = true;
+      accepted.push(ev);
       toAppend.push([
         id,
         Number(ev.createdAt || 0),
@@ -393,6 +239,8 @@ function handlePush_(data) {
     }
     if (toAppend.length > 0) {
       sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, 6).setValues(toAppend);
+      // Salin produk & pengaturan ke tabel Menu/Toko untuk halaman pesanan meja.
+      applyEventsToStore_(ss, room, accepted);
     }
     if (sh.getLastRow() > 4000) cleanupOldEvents_(sh);
     return json_({ ok: true, saved: toAppend.length });
@@ -499,4 +347,291 @@ function clean_(value) {
 function json_(object) {
   return ContentService.createTextOutput(JSON.stringify(object))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Dukung JSONP (callback) supaya halaman menu statis bisa memanggil tanpa CORS. */
+function respond_(p, object) {
+  var callback = clean_(p && p.callback);
+  if (!callback || !/^[A-Za-z0-9_.]+$/.test(callback)) return json_(object);
+  return ContentService.createTextOutput(callback + '(' + JSON.stringify(object) + ')')
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+function sheetRows_(sh) {
+  var lastRow = sh.getLastRow();
+  if (lastRow <= 1) return [];
+  var lastCol = Math.max(sh.getLastColumn(), 1);
+  return sh.getRange(2, 1, lastRow - 1, lastCol).getValues();
+}
+
+function parseJson_(text) {
+  try { return JSON.parse(String(text || '{}')) || {}; } catch (err) { return {}; }
+}
+
+function upsertToko_(ss, room, key, value) {
+  var sh = ss.getSheetByName('Toko');
+  var rows = sheetRows_(sh);
+  var now = Date.now();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === room && String(rows[i][1]) === key) {
+      sh.getRange(i + 2, 3, 1, 2).setValues([[String(value == null ? '' : value), now]]);
+      return;
+    }
+  }
+  sh.appendRow([room, key, String(value == null ? '' : value), now]);
+}
+
+/** Simpan produk & pengaturan dari event sinkron ke tabel Menu/Toko. */
+function applyEventsToStore_(ss, room, events) {
+  var shMenu = ss.getSheetByName('Menu');
+  var rows = sheetRows_(shMenu);
+  var index = {};
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) !== room) continue;
+    index[(String(rows[i][1]) + '\u0001' + String(rows[i][2])).toLowerCase()] = i;
+  }
+  for (var j = 0; j < events.length; j++) {
+    var ev = events[j] || {};
+    var type = String(ev.type || '');
+    var data = parseJson_(ev.payload);
+    if (type === 'product') {
+      var name = clean_(data.name);
+      if (!name) continue;
+      var category = clean_(data.category) || 'Umum';
+      var key = (name + '\u0001' + category).toLowerCase();
+      var row = index[key];
+      var values = [
+        room, name, category, Number(data.price || 0),
+        clean_(data.options), String(data.active !== false),
+        Number(data.stock || 0), Date.now()
+      ];
+      if (row == null) {
+        shMenu.appendRow(values);
+        index[key] = sheetRows_(shMenu).length - 1;
+      } else {
+        shMenu.getRange(row + 2, 1, 1, 8).setValues([values]);
+      }
+    } else if (type === 'stock') {
+      if (clean_(data.kind) === 'bahan') continue;
+      var sName = clean_(data.name);
+      var delta = Number(data.delta || 0);
+      if (!sName || !delta) continue;
+      var sCat = clean_(data.category).toLowerCase();
+      for (var r = 0; r < rows.length; r++) {
+        if (String(rows[r][0]) !== room) continue;
+        if (String(rows[r][1]).toLowerCase() !== sName.toLowerCase()) continue;
+        if (sCat && String(rows[r][2]).toLowerCase() !== sCat) continue;
+        var nextStock = Number(rows[r][6] || 0) + delta;
+        shMenu.getRange(r + 2, 7, 1, 2).setValues([[nextStock, Date.now()]]);
+        rows[r][6] = nextStock;
+        break;
+      }
+    } else if (type === 'settings') {
+      var keys = [
+        'storeName', 'address', 'phone', 'taxPercent', 'servicePercent',
+        'tables', 'tempOptions', 'sugarOptions', 'qrPayUrl'
+      ];
+      for (var k = 0; k < keys.length; k++) {
+        if (data[keys[k]] === undefined) continue;
+        upsertToko_(ss, room, keys[k], data[keys[k]]);
+      }
+    } else if (type === 'receipt') {
+      if (data.logoPath !== undefined) upsertToko_(ss, room, 'logoPath', data.logoPath);
+    }
+  }
+}
+
+function readToko_(ss, room) {
+  var out = {
+    storeName: '', address: '', phone: '', taxPercent: 0, servicePercent: 0,
+    tables: [], tempOptions: '', sugarOptions: '', qrPayUrl: ''
+  };
+  var rows = sheetRows_(ss.getSheetByName('Toko'));
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) !== room) continue;
+    var key = String(rows[i][1] || '');
+    var value = rows[i][2];
+    if (key === 'taxPercent' || key === 'servicePercent') {
+      out[key] = Number(value || 0) || 0;
+    } else if (key === 'tables') {
+      out.tables = String(value || '').split(',').map(function (v) { return String(v).trim(); })
+        .filter(function (v) { return v; });
+    } else if (key in out) {
+      out[key] = String(value == null ? '' : value);
+    }
+  }
+  return out;
+}
+
+function readMenuForCustomer_(ss, room) {
+  var toko = readToko_(ss, room);
+  var rows = sheetRows_(ss.getSheetByName('Menu'));
+  var menu = [];
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) !== room) continue;
+    if (String(rows[i][5]).toLowerCase() !== 'true') continue;
+    var name = clean_(rows[i][1]);
+    if (!name) continue;
+    menu.push({
+      name: name,
+      category: clean_(rows[i][2]) || 'Umum',
+      price: Number(rows[i][3] || 0),
+      options: clean_(rows[i][4]),
+      stock: Number(rows[i][6] || 0)
+    });
+  }
+  menu.sort(function (a, b) {
+    if (a.category !== b.category) return a.category < b.category ? -1 : 1;
+    return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+  });
+  return { toko: toko, menu: menu };
+}
+
+function createOrder_(ss, data) {
+  ensureDatabase_(ss);
+  var room = clean_(data.toko || data.room || '');
+  var meja = clean_(data.meja || data.table || '');
+  var nama = clean_(data.nama || data.customer || '').slice(0, 40);
+  var metode = clean_(data.metode).toLowerCase() === 'qris' ? 'qris' : 'kasir';
+  var items = data.items && data.items.length ? data.items : [];
+  if (!room) return { ok: false, error: 'Kode toko kosong' };
+  if (!meja) return { ok: false, error: 'Meja belum dipilih' };
+  if (!items.length) return { ok: false, error: 'Keranjang masih kosong' };
+  if (items.length > 60) return { ok: false, error: 'Terlalu banyak item' };
+  var typed = readMenuForCustomer_(ss, room);
+  if (typed.toko.tables.length && typed.toko.tables.indexOf(meja) < 0) {
+    return { ok: false, error: 'Meja tidak terdaftar di toko' };
+  }
+  if (metode === 'qris' && !typed.toko.qrPayUrl) {
+    return { ok: false, error: 'QRIS belum diatur; pilih bayar di kasir' };
+  }
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, error: 'Server sibuk, coba lagi' };
+  try {
+    var now = Date.now();
+    var cleanItems = [];
+    var total = 0;
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i] || {};
+      var name = clean_(item.name);
+      var found = null;
+      for (var m = 0; m < typed.menu.length; m++) {
+        if (typed.menu[m].name.toLowerCase() === name.toLowerCase()) { found = typed.menu[m]; break; }
+      }
+      if (!found) return { ok: false, error: 'Menu tidak tersedia: ' + name };
+      var qty = Math.floor(Number(item.qty || 0));
+      if (!(qty >= 1) || qty > 99) return { ok: false, error: 'Jumlah tidak valid: ' + name };
+      var price = Number(found.price || 0);
+      total += price * qty;
+      cleanItems.push({
+        name: found.name,
+        qty: qty,
+        price: price,
+        options: clean_(item.options).slice(0, 160),
+        note: clean_(item.note).slice(0, 160)
+      });
+      if (cleanItems.length >= 60) break;
+    }
+    if (total <= 0) return { ok: false, error: 'Total pesanan kosong' };
+    var id = 'M' + now.toString(36).toUpperCase() +
+      Math.floor(Math.random() * 1296).toString(36).toUpperCase();
+    var sh = ss.getSheetByName('Pesanan');
+    sh.appendRow([
+      id, room, now, now, meja, nama, metode, total, 'baru', JSON.stringify(cleanItems)
+    ]);
+    return { ok: true, id: id, total: total, status: 'baru' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function orderFromRow_(row) {
+  var items = [];
+  try { items = JSON.parse(String(row[9] || '[]')) || []; } catch (err) { items = []; }
+  return {
+    id: String(row[0] || ''),
+    createdAt: Number(row[2] || 0),
+    updatedAt: Number(row[3] || 0),
+    meja: String(row[4] || ''),
+    nama: String(row[5] || ''),
+    metode: String(row[6] || 'kasir'),
+    total: Number(row[7] || 0),
+    status: String(row[8] || 'baru'),
+    items: items
+  };
+}
+
+function findOrder_(ss, room, id) {
+  var rows = sheetRows_(ss.getSheetByName('Pesanan'));
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][1]) === room && String(rows[i][0]) === id) return orderFromRow_(rows[i]);
+  }
+  return null;
+}
+
+function handleOrderCreate_(data) {
+  return json_(createOrder_(SpreadsheetApp.getActiveSpreadsheet(), data));
+}
+
+function handleOrderList_(data) {
+  var room = clean_(data.kode_toko || data.toko || data.room || '');
+  if (!room) return json_({ ok: false, error: 'Kode toko kosong' });
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureDatabase_(ss);
+  var rows = sheetRows_(ss.getSheetByName('Pesanan'));
+  var list = [];
+  for (var i = rows.length - 1; i >= 0 && list.length < 100; i--) {
+    if (String(rows[i][1]) !== room) continue;
+    list.push(orderFromRow_(rows[i]));
+  }
+  return json_({ ok: true, orders: list });
+}
+
+function handleOrderStatus_(data) {
+  var room = clean_(data.kode_toko || data.toko || data.room || '');
+  var id = clean_(data.id || '');
+  var status = clean_(data.status || '').toLowerCase();
+  if (!room || !id) return json_({ ok: false, error: 'Data pesanan belum lengkap' });
+  if (['baru', 'dikonfirmasi', 'lunas', 'dibatalkan'].indexOf(status) < 0) {
+    return json_({ ok: false, error: 'Status tidak dikenal' });
+  }
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return json_({ ok: false, error: 'Server sibuk, coba lagi' });
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    ensureDatabase_(ss);
+    var sh = ss.getSheetByName('Pesanan');
+    var rows = sheetRows_(sh);
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][1]) === room && String(rows[i][0]) === id) {
+        sh.getRange(i + 2, 4).setValue(Date.now());
+        sh.getRange(i + 2, 9).setValue(status);
+        return json_({ ok: true, id: id, status: status });
+      }
+    }
+    return json_({ ok: false, error: 'Pesanan tidak ditemukan' });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Simpan foto QRIS yang diunggah owner ke Drive, lalu simpan tautannya. */
+function handleQrisUpload_(data) {
+  var room = clean_(data.kode_toko || data.toko || data.room || '');
+  var base64 = String(data.image || data.data || '');
+  var mime = clean_(data.mime || 'image/png');
+  if (!room || !base64) return json_({ ok: false, error: 'Data QRIS belum lengkap' });
+  try {
+    var cleanBase64 = base64.replace(/^data:[^;]+;base64,/, '');
+    var blob = Utilities.newBlob(Utilities.base64Decode(cleanBase64), mime, 'qris-' + room.slice(0, 10) + '.png');
+    var file = DriveApp.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    var url = 'https://drive.google.com/uc?export=view&id=' + file.getId();
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    ensureDatabase_(ss);
+    upsertToko_(ss, room, 'qrPayUrl', url);
+    return json_({ ok: true, url: url });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
 }
