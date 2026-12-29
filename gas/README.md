@@ -1,63 +1,32 @@
-# KalysPOS — Backend Google Sheet (Apps Script)
+# KalysPOS — Sinkronisasi Google Sheets
 
-Folder ini berisi script dan manifest untuk Google Sheet **template** milik
-developer. Pembeli menyalin sheet template ("make a copy"), lalu cukup klik
-menu **KalysPOS > Pasang** — database dan deployment Web App dibuat otomatis,
-dan URL `/exec` muncul di popup.
+## Untuk pembeli
 
-File:
-- `Code.gs` — seluruh backend sinkron dan fungsi menu `Pasang`.
-- `appsscript.json` — manifest (setting Web App + izin OAuth untuk deploy otomatis).
-- `README.md` — panduan singkat developer/pembeli.
+Ikuti **[Panduan Pembeli: Pasang Sinkronisasi KalysPOS dengan Google Sheets](PANDUAN-PEMBELI.md)**. Panduan tersebut menjelaskan penyalinan template, deployment Web App, pengaturan akses, pemasangan URL di HP, penautan perangkat lain, keamanan, dan pemecahan masalah.
 
-## Untuk developer (sekali saja)
+Pembeli tidak perlu menulis kode, menempel `Code.gs`, mengubah manifest, membuat server, atau memasukkan kunci API. Mulailah dari tautan salin template resmi yang diberikan penjual, lalu jalankan menu **KalysPOS > Pasang** pada salinan milik toko.
 
-1. Buat Google Sheet baru (kosong), beri nama mis. **KalysPOS — Database Toko**.
-2. Buka **Extensions > Apps Script**, hapus kode contoh, tempel isi `Code.gs`.
-3. Buka **Project Settings** (ikon roda gigi), centang **Show
-   `appsscript.json` manifest file in editor**, lalu buka file `appsscript.json`
-   di editor dan tempel isi `appsscript.json` dari folder ini.
-4. Simpan (ikon disket). Reload Google Sheet agar menu **KalysPOS** muncul.
-5. Jalankan **KalysPOS > Pasang** untuk menguji (membuat tab `Sinkron`, `Perangkat`, `Lisensi`, lalu popup URL).
-6. Atur berbagi template: **Anyone with the link — Viewer**.
-7. Bagikan link **make a copy**:
-   `https://docs.google.com/spreadsheets/d/<ID_SHEET>/copy`
-8. Pembeli membuka link itu di browser desktop / mode Situs desktop, menjalankan
-   **KalysPOS > Pasang**, memberi izin sekali, lalu menyalin URL `/exec` dari
-   popup. Jika popup meminta mengaktifkan **Google Apps Script API**, tautan
-   `https://script.google.com/home/usersettings` sudah ditampilkan di popup.
+## Ringkasan layanan
 
-## Yang dikerjakan menu Pasang
+- Setiap toko sebaiknya memakai satu salinan Google Sheet dan satu deployment Web App sendiri.
+- Menu **KalysPOS > Pasang** menyiapkan tab database `Sinkron`, `Perangkat`, dan `Lisensi`, lalu menunjukkan langkah deployment manual.
+- KalysPOS hanya memerlukan URL Web App yang berakhir dengan `/exec`.
+- Deployment perlu memakai **Execute as: Me** dan **Who has access: Anyone** agar HP kasir dapat tersambung tanpa login Google.
+- Maksimal tiga HP dapat terdaftar pada satu ruang sinkron cloud. Sinkronisasi lokal lewat Wi-Fi tetap menjadi cadangan saat cloud tidak tersedia.
 
-- Menyiapkan tab `Sinkron`, `Perangkat`, `Lisensi`.
-- Memakai Apps Script API (`ScriptApp.getOAuthToken`, `UrlFetchApp`) untuk:
-  - mengecek deployment Web App yang sudah ada (dipakai ulang, URL tidak berubah);
-  - membuat versi script baru;
-  - membuat deployment Web App (Execute as: Me, Who has access: Anyone).
-- Menampilkan popup berisi URL `/exec`, tombol salin, tombol uji URL, tombol
-  **Coba lagi** bila gagal, dan panduan deploy manual sebagai cadangan.
+## Isi folder
 
-## Yang dikerjakan script
+- `Code.gs` — backend Google Apps Script untuk template.
+- `appsscript.json` — konfigurasi Web App dan izin yang diperlukan.
+- `PANDUAN-PEMBELI.md` — panduan pemasangan tanpa coding.
 
-- Web App (`doGet` / `doPost`) melayani:
-  - `GET ?page=ping` → cek sambungan.
-  - `GET ?page=events&toko=<room>&device=<id>&since=<ms>` → ambil peristiwa baru.
-  - `GET ?page=devices&toko=<room>` → daftar HP terdaftar.
-  - `POST` `events_push` → simpan peristiwa baru (maks 3 HP per ruang sinkron).
-  - `POST` `device_remove`, `license`.
-- Peristiwa lebih tua dari 730 hari dibersihkan otomatis saat tab membesar.
-- Kelonggaran 10 menit pada `since` untuk selisih jam antar HP; aplikasi
-  menyaring duplikat lewat id peristiwa.
+File di folder ini adalah sumber template untuk pemelihara produk. Pembeli sebaiknya memakai salinan Sheet resmi yang sudah disiapkan, bukan mengedit file sumber atau menyalin kode secara manual.
 
-## Catatan
 
-- Aplikasi KalysPOS hanya membutuhkan URL `/exec` (satu kolom isian di menu
-  **Sinkronisasi Cloud** atau tempel lewat **Pindai QR**).
-- Setiap pembeli mendapat project Apps Script sendiri (script ID, deployment,
-  URL, dan kuota terpisah) karena file Drive disalin ke akun masing-masing.
-- Kunci ruang sinkron diturunkan dari serial lisensi.
-- Akses Web App harus **Anyone** dan **Execute as: Me** (akun pemilik sheet);
-  ini sudah otomatis berkat manifest `webapp`.
-- Jika `Code.gs` diubah di kemudian hari, pembeli tidak otomatis mendapat
-  pembaruan; developer bisa membagikan ulang template atau meminta pembeli
-  menempel versi baru lalu `Deploy > Manage deployments > Edit > New version`.
+## Catatan pemelihara template (bukan instruksi untuk pembeli)
+
+- `Code.gs` membuat tab `Sinkron`, `Perangkat`, dan `Lisensi`; menu **Pasang** tidak membuat deployment secara otomatis dan tidak memerlukan Apps Script API.
+- Web App menyediakan `GET ?page=ping`, `GET ?page=version`, `GET ?page=events`, `GET ?page=devices`, serta `POST` untuk peristiwa, perangkat, dan aktivasi lisensi.
+- Sinkronisasi cloud menerima maksimal tiga perangkat per ruang. Ruang diturunkan dari serial lisensi di aplikasi; serial mentah tidak dipakai sebagai ID ruang.
+- Peristiwa lama dari 730 hari dapat dibersihkan ketika tab `Sinkron` melewati 4.000 baris. Aplikasi menyaring duplikat memakai ID peristiwa.
+- Setiap toko memiliki salinan, project Apps Script, deployment, URL, dan kuota Google sendiri. Setelah pembaruan `Code.gs`, deployment aktif perlu diperbarui lewat **Deploy > Manage deployments > Edit > New version**.
