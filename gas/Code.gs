@@ -12,7 +12,7 @@
  */
 
 var APP_NAME = 'KalysPOS';
-var APP_VERSION = '1.2';
+var APP_VERSION = '1.3';
 var MAX_DEVICES = 3;
 var MAX_PULL = 200;
 var EVENT_RETENTION_DAYS = 730;
@@ -441,6 +441,98 @@ function applyEventsToStore_(ss, room, events) {
   }
 }
 
+/**
+ * Susun ulang tabel Menu/Toko ruang ini dari riwayat event di sheet Sinkron.
+ * Produk yang sudah tersinkron sebelum template diperbarui belum pernah masuk
+ * ke tabel Menu, jadi riwayat lama diputar ulang sekali per versi script.
+ */
+function ensureStoreFromHistory_(ss, room) {
+  var props = PropertiesService.getScriptProperties();
+  var key = 'storeBackfill|' + APP_VERSION + '|' + room;
+  if (props.getProperty(key)) return;
+  var events = [];
+  var rows = sheetRows_(ss.getSheetByName('Sinkron'));
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][5]) !== room) continue;
+    var type = String(rows[i][2] || '');
+    if (type !== 'product' && type !== 'stock' && type !== 'settings' && type !== 'receipt') continue;
+    events.push({
+      createdAt: Number(rows[i][1] || 0),
+      type: type,
+      data: parseJson_(rows[i][3])
+    });
+  }
+  events.sort(function (a, b) { return a.createdAt - b.createdAt; });
+  var menuMap = {};
+  var menuKeys = [];
+  var tokoMap = {};
+  for (var j = 0; j < events.length; j++) {
+    var data = events[j].data;
+    if (events[j].type === 'product') {
+      var name = clean_(data.name);
+      if (!name) continue;
+      var category = clean_(data.category) || 'Umum';
+      var mkey = (name + '\u0001' + category).toLowerCase();
+      if (!menuMap[mkey]) menuKeys.push(mkey);
+      menuMap[mkey] = {
+        name: name,
+        category: category,
+        price: Number(data.price || 0),
+        options: clean_(data.options),
+        active: data.active !== false,
+        stock: Number(data.stock || 0)
+      };
+    } else if (events[j].type === 'stock') {
+      if (clean_(data.kind) === 'bahan') continue;
+      var sName = clean_(data.name);
+      var delta = Number(data.delta || 0);
+      if (!sName || !delta) continue;
+      var sCat = clean_(data.category).toLowerCase();
+      for (var m = 0; m < menuKeys.length; m++) {
+        var item = menuMap[menuKeys[m]];
+        if (item.name.toLowerCase() !== sName.toLowerCase()) continue;
+        if (sCat && item.category.toLowerCase() !== sCat) continue;
+        item.stock += delta;
+        break;
+      }
+    } else if (events[j].type === 'settings') {
+      var keys = [
+        'storeName', 'address', 'phone', 'taxPercent', 'servicePercent',
+        'tables', 'tempOptions', 'sugarOptions', 'qrPayUrl'
+      ];
+      for (var k = 0; k < keys.length; k++) {
+        if (data[keys[k]] === undefined) continue;
+        tokoMap[keys[k]] = data[keys[k]];
+      }
+    } else if (events[j].type === 'receipt') {
+      if (data.logoPath !== undefined) tokoMap.logoPath = data.logoPath;
+    }
+  }
+  var now = Date.now();
+  var shMenu = ss.getSheetByName('Menu');
+  var menuRows = sheetRows_(shMenu);
+  for (var r = menuRows.length - 1; r >= 0; r--) {
+    if (String(menuRows[r][0]) === room) shMenu.deleteRow(r + 2);
+  }
+  for (var n = 0; n < menuKeys.length; n++) {
+    var entry = menuMap[menuKeys[n]];
+    shMenu.appendRow([
+      room, entry.name, entry.category, entry.price, entry.options,
+      String(entry.active), entry.stock, now
+    ]);
+  }
+  var shToko = ss.getSheetByName('Toko');
+  var tokoRows = sheetRows_(shToko);
+  for (var t = tokoRows.length - 1; t >= 0; t--) {
+    if (String(tokoRows[t][0]) === room) shToko.deleteRow(t + 2);
+  }
+  for (var tk in tokoMap) {
+    if (!Object.prototype.hasOwnProperty.call(tokoMap, tk)) continue;
+    shToko.appendRow([room, tk, String(tokoMap[tk] == null ? '' : tokoMap[tk]), now]);
+  }
+  props.setProperty(key, '1');
+}
+
 function readToko_(ss, room) {
   var out = {
     storeName: '', address: '', phone: '', taxPercent: 0, servicePercent: 0,
@@ -464,6 +556,7 @@ function readToko_(ss, room) {
 }
 
 function readMenuForCustomer_(ss, room) {
+  ensureStoreFromHistory_(ss, room);
   var toko = readToko_(ss, room);
   var rows = sheetRows_(ss.getSheetByName('Menu'));
   var menu = [];
