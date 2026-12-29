@@ -1,42 +1,14 @@
 {
-  "fps": 30,
-  "voice_design": "(A warm, friendly young Indonesian woman speaking in a natural, clear, cheerful tone, like a product commercial)",
+  "voice": "id-ID-ArdiNeural",
   "scenes": [
-    {
-      "id": "hook",
-      "voice": "Cukup satu ponsel untuk kasir, stok, sampai laporan keuangan. Kenalin, Kalis Pos."
-    },
-    {
-      "id": "kasir",
-      "voice": "Transaksi cepat, varian dan catatan lengkap, struk langsung tercetak dari printer Bluetooth."
-    },
-    {
-      "id": "bahan",
-      "voice": "Resep per varian membuat stok bahan berkurang otomatis. Stok produk pun ikut sisa bahan."
-    },
-    {
-      "id": "rugi",
-      "voice": "Bahan kedaluwarsa diberi peringatan, bahan terbuang tercatat, dan daftar belanja muncul sendiri."
-    },
-    {
-      "id": "beli",
-      "voice": "Catat pembelian bahan sekali jalan. Harga rata-rata dan HPP produk langsung dihitung."
-    },
-    {
-      "id": "laporan",
-      "voice": "Laporan omzet, laba bersih, dan produk terlaris siap diekspor ke Excel."
-    },
-    {
-      "id": "owner",
-      "voice": "Menu owner dikunci PIN. Owner Zone siap mengatur stok manual kapan pun perlu."
-    },
-    {
-      "id": "offline",
-      "voice": "Jalan tanpa internet, dan ponsel kasir lain ikut sinkron otomatis."
-    },
-    {
-      "id": "cta",
-      "voice": "Kalis Pos. Mudah, Cepat, Terarah. Cari di GitHub, atau hubungi owner."
-    }
+    {"id": "hook", "voice": "Stok selalu selisih. Laba cuma dikira-kira. Kasir harus online.", "rate": "+5%", "pitch": "+0Hz", "seconds": 4.2},
+    {"id": "twist", "voice": "Kalau itu yang bikin pusing, kasirnya belum benar.", "rate": "-1%", "pitch": "-3Hz", "seconds": 3.4},
+    {"id": "intro", "voice": "KalysPOS. Satu aplikasi untuk kasir, stok, dan laporan. Jalan tanpa internet.", "rate": "+3%", "pitch": "+0Hz", "seconds": 5.2},
+    {"id": "kasir", "voice": "Pesanan tinggal diketuk. Struk langsung tercetak.", "rate": "+5%", "pitch": "+1Hz", "seconds": 3.8},
+    {"id": "stok", "voice": "Setiap kopi terjual, resepnya langsung memotong stok bahan, dan HPP ikut terhitung.", "rate": "+3%", "pitch": "+0Hz", "seconds": 6.8},
+    {"id": "laba", "voice": "Tutup buku, laba bersih sudah menunggu. Sesudah bahan, sesudah biaya operasional.", "rate": "+2%", "pitch": "-1Hz", "seconds": 6.8},
+    {"id": "owner", "voice": "Laporan dan setelan owner terkunci PIN. Karyawan fokus jualan, bukan lihat omzet.", "rate": "+3%", "pitch": "-1Hz", "seconds": 6.4},
+    {"id": "sync", "voice": "Pegang beberapa HP atau buka cabang? Data sinkron antar HP, lewat Google Sheet milik toko sendiri.", "rate": "+3%", "pitch": "+0Hz", "seconds": 7.2},
+    {"id": "cta", "voice": "KalysPOS. Coba gratis tujuh hari, di lynk titik id.", "rate": "-2%", "pitch": "-1Hz", "seconds": 6.4}
   ]
 }

@@ -24,7 +24,7 @@ def main():
 
     with open(os.path.join(OUT, "timeline.json"), encoding="utf-8") as handle:
         timeline = json.load(handle)
-    total = float(timeline[-1]["end"]) + 0.15
+    total = float(timeline[-1]["end"]) + 0.25
     frames = int(round(total * FPS))
     url = "file://" + os.path.join(IKLAN, "index.html") + "?render=1"
     print("Total " + format(total, ".2f") + " detik, " + str(frames) + " bingkai", flush=True)

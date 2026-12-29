@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materi Promosi KalysPOS</title>
+<style>
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/plusjakartasans/v12/LDIbaomQNQcsA88c7O9yZ4KMCoOg4IA6-91aHEjcWuA_qU7NSg.ttf) format('truetype'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(https://fonts.gstatic.com/s/plusjakartasans/v12/LDIbaomQNQcsA88c7O9yZ4KMCoOg4IA6-91aHEjcWuA_d0nNSg.ttf) format('truetype'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/plusjakartasans/v12/LDIbaomQNQcsA88c7O9yZ4KMCoOg4IA6-91aHEjcWuA_TknNSg.ttf) format('truetype'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url(https://fonts.gstatic.com/s/plusjakartasans/v12/LDIbaomQNQcsA88c7O9yZ4KMCoOg4IA6-91aHEjcWuA_KUnNSg.ttf) format('truetype'); }
+
+  :root {
+    --deep: #04150E;
+    --green: #123F2B;
+    --green2: #0C2E1F;
+    --leaf: #5E956B;
+    --mint: #A7E0BC;
+    --cream: #FFFDF2;
+    --gold: #F3C969;
+    --line: rgba(255, 253, 242, .15);
+    --card: rgba(255, 255, 255, .065);
+    --muted: rgba(255, 253, 242, .7);
+  }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #04140D;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'DejaVu Sans', sans-serif;
+  }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1080px;
+    flex: none;
+    overflow: hidden;
+    transform-origin: center center;
+    background: #04150E;
+    color: var(--cream);
+  }
+  pagelive-badge { display: none !important; }
+
+  .artboard {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 48px 64px 38px;
+    background:
+      radial-gradient(760px 720px at 10% 4%, rgba(94, 149, 107, .44), transparent 62%),
+      radial-gradient(760px 800px at 96% 98%, rgba(243, 201, 105, .15), transparent 56%),
+      linear-gradient(158deg, #0B2E20 0%, #072117 50%, #04150E 100%);
+  }
+  .artboard.active { display: flex; }
+  .artboard::before {
+    content: "";
+    position: absolute;
+    right: -210px;
+    top: -240px;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    border: 1px solid rgba(167, 224, 188, .13);
+    box-shadow: 0 0 0 72px rgba(167, 224, 188, .04), 0 0 0 144px rgba(167, 224, 188, .025);
+    pointer-events: none;
+  }
+  .artboard::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .5;
+    background-image: radial-gradient(rgba(255, 253, 242, .09) 1px, transparent 1.2px);
+    background-size: 34px 34px;
+    -webkit-mask-image: linear-gradient(120deg, transparent 42%, #000 100%);
+    mask-image: linear-gradient(120deg, transparent 42%, #000 100%);
+  }
+
+  .top, .bottom, .main { position: relative; z-index: 2; }
+  .top { display: flex; align-items: center; justify-content: space-between; height: 56px; flex: none; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand .mark { position: relative; display: block; width: 54px; height: 54px; flex: none; border-radius: 16px; background: #0C5B3D; border: 1.5px solid rgba(255, 255, 255, .25); overflow: hidden; }
+  .brand .mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .brand b { font-size: 29px; font-weight: 800; letter-spacing: -.5px; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(167, 224, 188, .34);
+    background: rgba(167, 224, 188, .1);
+    color: var(--mint);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tag.gold { color: var(--gold); border-color: rgba(243, 201, 105, .42); background: rgba(243, 201, 105, .1); }
+  .tag.plain { color: rgba(255, 253, 242, .62); border-color: var(--line); background: rgba(255, 255, 255, .04); }
+
+  .main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 22px; }
+  .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex: none;
+    margin-top: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 19px;
+    font-weight: 600;
+    color: rgba(255, 253, 242, .5);
+  }
+  .bottom b { color: rgba(255, 253, 242, .82); font-weight: 700; }
+  .bottom .lynk { color: var(--gold); font-weight: 700; }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 9px;
+    padding: 8px 17px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(167, 224, 188, .34);
+    background: rgba(167, 224, 188, .1);
+    color: var(--mint);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    white-space: nowrap;
+  }
+  .kicker svg { width: 19px; height: 19px; }
+  h1 {
+    margin: 0;
+    max-width: 960px;
+    font-size: 66px;
+    line-height: 1.035;
+    font-weight: 800;
+    letter-spacing: -2px;
+  }
+  h1 em { font-style: normal; color: var(--mint); }
+  h1 .g { color: var(--gold); }
+  .sub {
+    margin: 15px 0 0;
+    max-width: 900px;
+    font-size: 25px;
+    line-height: 1.36;
+    font-weight: 600;
+    color: rgba(255, 253, 242, .74);
+  }
+  .sub b { color: var(--cream); font-weight: 700; }
+
+  .ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.95; stroke-linecap: round; stroke-linejoin: round; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 11px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 17px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: rgba(255, 255, 255, .06);
+    color: var(--cream);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .chip svg { width: 19px; height: 19px; color: var(--mint); }
+  .chip.mint { color: var(--mint); border-color: rgba(167, 224, 188, .34); background: rgba(167, 224, 188, .12); }
+  .chip.solid { color: var(--green2); background: var(--cream); border-color: var(--cream); }
+  .chip.solid svg { color: var(--green2); }
+  .chip.gold { color: #2A1F05; background: var(--gold); border-color: var(--gold); }
+  .chip.gold svg { color: #2A1F05; }
+
+  .panel {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 30px;
+  }
+  .glass {
+    background: rgba(8, 35, 24, .88);
+    border: 1.5px solid rgba(167, 224, 188, .3);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, .42);
+  }
+
+  .feat { display: flex; align-items: flex-start; gap: 14px; }
+  .feat .ico {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    border: 1.5px solid rgba(167, 224, 188, .24);
+    background: linear-gradient(140deg, rgba(94, 149, 107, .42), rgba(18, 63, 43, .62));
+    color: var(--mint);
+  }
+  .feat .ico svg { width: 25px; height: 25px; }
+  .feat b { display: block; font-size: 24px; line-height: 1.15; font-weight: 800; }
+  .feat span { display: block; margin-top: 3px; font-size: 19px; line-height: 1.32; font-weight: 600; color: rgba(255, 253, 242, .62); }
+
+  /* device mockups */
+  .phone {
+    flex: none;
+    border-radius: 46px;
+    padding: 9px;
+    background: #071F15;
+    border: 9px solid #1C4C36;
+    box-shadow: 0 28px 62px rgba(0, 0, 0, .52), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  }
+  .screen {
+    border-radius: 34px;
+    background: #E8F5E9;
+    color: #17251C;
+    overflow: hidden;
+    padding: 13px;
+    text-align: left;
+  }
+  .s-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #0C2E1F, #174A33);
+    color: #FFFDF2;
+  }
+  .s-head .t { font-size: 18px; line-height: 1.15; font-weight: 800; }
+  .s-head .d { margin-top: 2px; font-size: 12px; font-weight: 600; opacity: .72; }
+  .s-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(243, 201, 105, .18);
+    color: #F3C969;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .s-pill.mint { background: rgba(167, 224, 188, .16); color: #A7E0BC; }
+  .s-hero {
+    padding: 14px 15px;
+    margin-bottom: 8px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #123F2B, #1D5A3E);
+    color: #FFFDF2;
+  }
+  .s-hero small { display: block; font-size: 12px; font-weight: 600; opacity: .72; }
+  .s-hero strong { display: block; margin-top: 2px; font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.6px; }
+  .s-hero span { display: inline-block; margin-top: 7px; padding: 4px 9px; border-radius: 999px; background: rgba(167, 224, 188, .17); color: #A7E0BC; font-size: 11px; font-weight: 800; }
+  .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .s-stat { padding: 10px 11px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DAE7DE; }
+  .s-stat small { display: block; font-size: 11px; font-weight: 700; color: #6C7C72; }
+  .s-stat b { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; color: #123F2B; letter-spacing: -.2px; }
+  .s-stat b.green { color: #2F7A52; }
+  .s-chart { display: flex; align-items: flex-end; gap: 8px; height: 84px; margin-top: 8px; padding: 12px 12px 9px; border-radius: 16px; background: #FFFFFF; border: 1px solid #DAE7DE; }
+  .s-chart i { flex: 1; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #5E956B, #2E6B4A); }
+  .s-chart i:nth-child(5), .s-chart i:nth-child(7) { background: linear-gradient(180deg, #F3C969, #D5A33B); }
+  .s-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DAE7DE; font-size: 12px; font-weight: 700; }
+  .s-line b { color: #B46A2A; font-weight: 800; }
+  .s-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; margin-bottom: 6px; border-radius: 13px; background: #FFFFFF; border: 1px solid #DAE7DE; font-size: 12px; font-weight: 700; }
+  .s-row small { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 600; color: #728178; }
+  .s-row .val { font-size: 13px; font-weight: 800; color: #123F2B; white-space: nowrap; }
+  .s-bar { height: 6px; margin-top: 5px; border-radius: 99px; background: #DCE9DF; overflow: hidden; }
+  .s-bar i { display: block; height: 100%; border-radius: 99px; background: #5E956B; }
+  .s-bar.warn i { background: #D98A4A; }
+  .s-prod { padding: 8px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DAE7DE; }
+  .s-thumb { display: flex; align-items: center; justify-content: center; width: 100%; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #DCEFE0, #C3E2CE); color: #1E5A3C; font-size: 17px; font-weight: 800; }
+  .s-prod b { display: block; margin-top: 5px; font-size: 13px; line-height: 1.15; font-weight: 800; }
+  .s-prod span { display: block; margin-top: 2px; font-size: 12px; font-weight: 800; color: #2E7A52; }
+  .s-prod small { display: block; font-size: 10px; font-weight: 700; color: #8A958D; }
+  .s-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 11px 13px; border-radius: 16px; background: #123F2B; color: #FFFDF2; font-size: 15px; font-weight: 800; }
+  .s-total .pay { padding: 6px 13px; border-radius: 999px; background: #F3C969; color: #2A1F05; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .s-note { margin-top: 8px; text-align: center; font-size: 11px; font-weight: 700; color: #3C7355; }
+
+  .float {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 15px;
+    border-radius: 20px;
+    background: #0A281C;
+    border: 1.5px solid rgba(167, 224, 188, .34);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    z-index: 4;
+  }
+  .float .fico { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 13px; background: rgba(167, 224, 188, .14); color: var(--mint); }
+  .float .fico svg { width: 22px; height: 22px; }
+  .float b { display: block; font-size: 17px; line-height: 1.15; font-weight: 800; white-space: nowrap; }
+  .float span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.2; font-weight: 600; color: rgba(255, 253, 242, .64); white-space: nowrap; }
+  .float.gold { border-color: rgba(243, 201, 105, .46); }
+  .float.gold .fico { background: rgba(243, 201, 105, .16); color: var(--gold); }
+
+  /* cover */
+  .cover-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: center; padding-top: 4px; }
+  .cover-copy { padding-bottom: 8px; }
+  .cover-copy h1 { font-size: 74px; letter-spacing: -2.4px; }
+  .cover-copy .sub { max-width: 540px; font-size: 24px; margin-top: 18px; }
+  .check-list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+  .check-item { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 700; color: var(--cream); }
+  .check-item .dot { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(167, 224, 188, .16); border: 1.5px solid rgba(167, 224, 188, .36); color: var(--mint); }
+  .check-item .dot svg { width: 18px; height: 18px; stroke-width: 2.4; }
+  .cover-cta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 26px; }
+  .cover-cta .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #2A1F05;
+    font-size: 23px;
+    font-weight: 800;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, .3);
+  }
+  .cover-cta .cta svg { width: 22px; height: 22px; }
+  .cover-cta small { font-size: 18px; font-weight: 600; color: rgba(255, 253, 242, .62); line-height: 1.3; max-width: 190px; }
+  .cover-visual { position: relative; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: flex-end; }
+  .cover-visual .phone { width: 342px; position: relative; z-index: 2; margin-right: 2px; }
+  .cover-visual .float.f1 { left: -18px; top: 98px; }
+  .cover-visual .float.f2 { left: -26px; bottom: 62px; }
+  .cover-visual .float.f3 { right: -4px; top: 38px; padding: 10px 14px; border-radius: 999px; border-color: rgba(243, 201, 105, .46); }
+  .cover-visual .float.f3 b { font-size: 16px; color: var(--gold); }
+  .cover-visual .float.f3 .fico { width: 28px; height: 28px; border-radius: 50%; }
+  .cover-visual .float.f3 .fico svg { width: 16px; height: 16px; }
+
+  /* kasir */
+  .split { flex: 1; min-height: 0; display: flex; gap: 34px; align-items: center; }
+  .kasir-feats { display: flex; flex-direction: column; gap: 21px; flex: 1; min-width: 0; }
+  .kasir-phone-wrap { width: 384px; flex: none; display: flex; justify-content: center; }
+  .kasir-phone-wrap .phone { width: 370px; }
+
+  /* two cards row */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .panel-pad { padding: 24px; }
+  .p-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .p-title { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+  .p-title .p-ico { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: rgba(167, 224, 188, .14); color: var(--mint); }
+  .p-title .p-ico svg { width: 21px; height: 21px; }
+  .p-badge { padding: 6px 12px; border-radius: 999px; background: rgba(167, 224, 188, .13); border: 1px solid rgba(167, 224, 188, .28); color: var(--mint); font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .p-badge.gold { background: rgba(243, 201, 105, .13); border-color: rgba(243, 201, 105, .3); color: var(--gold); }
+  .ing-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 0; border-bottom: 1.5px dashed rgba(255, 253, 242, .13); }
+  .ing-row:last-of-type { border-bottom: none; }
+  .ing-row .nm { font-size: 20px; font-weight: 700; }
+  .ing-row .nm small { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; color: rgba(255, 253, 242, .52); }
+  .ing-row .pr { font-size: 20px; font-weight: 800; color: var(--cream); white-space: nowrap; }
+  .hpp-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 14px 17px; border-radius: 20px; background: linear-gradient(135deg, #123F2B, #1D5A3E); border: 1px solid rgba(167, 224, 188, .2); }
+  .hpp-total small { display: block; font-size: 14px; font-weight: 700; color: rgba(255, 253, 242, .58); }
+  .hpp-total b { display: block; margin-top: 2px; font-size: 29px; line-height: 1.1; font-weight: 800; letter-spacing: -.5px; }
+  .hpp-total .right { text-align: right; }
+  .hpp-total .right b { color: var(--gold); }
+  .stock-row { padding: 12px 15px; margin-bottom: 8px; border-radius: 18px; background: rgba(255, 255, 255, .055); border: 1px solid var(--line); }
+  .stock-row .sr-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 19px; font-weight: 800; }
+  .stock-row .sr-top span { font-size: 17px; font-weight: 800; color: var(--mint); white-space: nowrap; }
+  .stock-row .sr-top span.warn { color: var(--gold); }
+  .stock-row small { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; color: rgba(255, 253, 242, .56); }
+  .stock-row .bar { height: 8px; margin-top: 9px; border-radius: 99px; background: rgba(255, 253, 242, .12); overflow: hidden; }
+  .stock-row .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5E956B, #A7E0BC); }
+  .stock-row .bar.warn i { background: linear-gradient(90deg, #D5A33B, #F3C969); }
+  .hint-line { display: flex; align-items: flex-start; gap: 9px; margin-top: 8px; font-size: 16px; line-height: 1.32; font-weight: 600; color: rgba(255, 253, 242, .6); }
+  .hint-line svg { width: 18px; height: 18px; margin-top: 1px; color: var(--mint); }
+  .stock-chips { margin-top: 14px; }
+  .stock-chips .chip { font-size: 18px; padding: 9px 15px; }
+
+  /* laporan */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .kpi { padding: 17px 19px; border-radius: 24px; background: var(--card); border: 1.5px solid var(--line); }
+  .kpi small { display: block; font-size: 17px; font-weight: 700; color: rgba(255, 253, 242, .6); }
+  .kpi b { display: block; margin-top: 4px; font-size: 34px; line-height: 1.08; font-weight: 800; letter-spacing: -.8px; }
+  .kpi.mint b { color: var(--mint); }
+  .kpi.gold b { color: var(--gold); }
+  .kpi em { display: block; margin-top: 5px; font-style: normal; font-size: 14px; font-weight: 700; color: rgba(167, 224, 188, .8); }
+  .report-panel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 22px; margin-top: 14px; padding: 21px 23px; border-radius: 28px; background: var(--card); border: 1.5px solid var(--line); }
+  .rp-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 19px; font-weight: 800; }
+  .rp-title span { font-size: 14px; font-weight: 700; color: rgba(255, 253, 242, .52); }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 138px; padding: 10px 12px 8px; border-radius: 18px; background: rgba(0, 0, 0, .18); border: 1px solid rgba(255, 253, 242, .08); }
+  .bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+  .bars .col i { display: block; width: 100%; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #A7E0BC, #2E7A52); }
+  .bars .col:nth-child(6) i { background: linear-gradient(180deg, #F3C969, #B4882A); }
+  .bars .col span { font-size: 12px; font-weight: 700; color: rgba(255, 253, 242, .48); }
+  .cost-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1.5px dashed rgba(255, 253, 242, .12); font-size: 17px; font-weight: 700; }
+  .cost-row:last-of-type { border-bottom: none; }
+  .cost-row span { color: rgba(255, 253, 242, .64); font-weight: 600; }
+  .cost-row b { color: var(--cream); font-weight: 800; white-space: nowrap; }
+  .cost-total { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; padding: 11px 13px; border-radius: 14px; background: rgba(243, 201, 105, .12); border: 1px solid rgba(243, 201, 105, .25); font-size: 16px; font-weight: 700; color: rgba(255, 253, 242, .76); }
+  .cost-total b { color: var(--gold); font-size: 19px; font-weight: 800; }
+  .report-chips { margin-top: 14px; }
+
+  /* sinkron */
+  .sync-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 20px 25px; border-radius: 30px; background: var(--card); border: 1.5px solid var(--line); }
+  .mini-phone { width: 128px; flex: none; padding: 7px; border-radius: 24px; background: #071F15; border: 5px solid #1C4C36; box-shadow: 0 14px 28px rgba(0, 0, 0, .35); }
+  .mini-screen { height: 160px; padding: 9px; border-radius: 15px; background: #E8F5E9; overflow: hidden; }
+  .mini-screen .ms-head { height: 34px; border-radius: 9px; background: linear-gradient(135deg, #0C2E1F, #174A33); margin-bottom: 7px; }
+  .mini-screen i { display: block; height: 11px; margin-bottom: 6px; border-radius: 5px; background: #C9DDD0; }
+  .mini-screen i.short { width: 64%; }
+  .mini-screen i.green { background: #5E956B; }
+  .sync-arrow { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; color: var(--mint); min-width: 48px; }
+  .sync-arrow svg { width: 46px; height: 22px; }
+  .sync-arrow span { font-size: 12px; font-weight: 800; letter-spacing: .5px; color: rgba(167, 224, 188, .76); white-space: nowrap; }
+  .hub { width: 330px; flex: none; padding: 19px 20px; border-radius: 26px; background: linear-gradient(140deg, rgba(94, 149, 107, .35), rgba(12, 46, 31, .85)); border: 1.5px solid rgba(167, 224, 188, .34); text-align: center; box-shadow: 0 20px 42px rgba(0, 0, 0, .32); }
+  .hub .hub-ico { width: 58px; height: 58px; margin: 0 auto 9px; display: grid; place-items: center; border-radius: 19px; background: rgba(243, 201, 105, .15); border: 1.5px solid rgba(243, 201, 105, .35); color: var(--gold); }
+  .hub .hub-ico svg { width: 31px; height: 31px; }
+  .hub b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+  .hub span { display: block; margin-top: 4px; font-size: 16px; line-height: 1.3; font-weight: 600; color: rgba(255, 253, 242, .68); }
+  .hub .hub-tag { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: rgba(167, 224, 188, .15); color: var(--mint); font-size: 13px; font-weight: 800; }
+  .hub .hub-tag svg { width: 14px; height: 14px; }
+  .sync-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+  .sync-card { padding: 18px 20px; border-radius: 24px; background: var(--card); border: 1.5px solid var(--line); }
+  .sync-card h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; font-size: 20px; font-weight: 800; color: var(--mint); }
+  .sync-card h3 svg { width: 20px; height: 20px; }
+  .sync-card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .sync-card li { display: flex; align-items: flex-start; gap: 8px; font-size: 17px; line-height: 1.3; font-weight: 600; color: rgba(255, 253, 242, .8); }
+  .sync-card li svg { width: 17px; height: 17px; margin-top: 2px; color: var(--mint); stroke-width: 2.5; }
+
+  /* owner */
+  .owner-grid { display: grid; grid-template-columns: 365px minmax(0, 1fr); gap: 20px; margin-top: 22px; }
+  .owner-card { padding: 22px; border-radius: 28px; background: var(--card); border: 1.5px solid var(--line); }
+  .owner-lock { display: flex; flex-direction: column; align-items: flex-start; }
+  .big-lock { width: 78px; height: 78px; display: grid; place-items: center; margin-bottom: 14px; border-radius: 25px; background: linear-gradient(140deg, #2E7A52, #0C2E1F); border: 1.5px solid rgba(167, 224, 188, .36); color: var(--mint); box-shadow: 0 16px 34px rgba(0, 0, 0, .3); }
+  .big-lock svg { width: 38px; height: 38px; }
+  .owner-lock h3 { margin: 0; font-size: 29px; font-weight: 800; letter-spacing: -.4px; }
+  .owner-lock p { margin: 5px 0 14px; font-size: 17px; line-height: 1.35; font-weight: 600; color: rgba(255, 253, 242, .64); }
+  .pin-row { display: flex; gap: 9px; margin-bottom: 16px; }
+  .pin-row i { width: 38px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 255, 255, .08); border: 1.5px solid rgba(167, 224, 188, .26); }
+  .pin-row i::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--mint); }
+  .mini-feats { display: flex; flex-direction: column; gap: 9px; width: 100%; }
+  .mini-feat { display: flex; align-items: center; gap: 9px; font-size: 16px; line-height: 1.25; font-weight: 600; color: rgba(255, 253, 242, .82); }
+  .mini-feat svg { width: 17px; height: 17px; color: var(--mint); stroke-width: 2.4; }
+  .audit-card { padding: 22px; border-radius: 28px; background: var(--card); border: 1.5px solid var(--line); }
+  .audit-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .audit-head h3 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 22px; font-weight: 800; }
+  .audit-head h3 svg { width: 22px; height: 22px; color: var(--mint); }
+  .audit-head span { font-size: 14px; font-weight: 700; color: rgba(255, 253, 242, .5); white-space: nowrap; }
+  .audit-row { display: flex; align-items: center; gap: 12px; padding: 11px 12px; margin-bottom: 8px; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 253, 242, .08); }
+  .audit-row:last-of-type { margin-bottom: 0; }
+  .audit-row .aico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 11px; background: rgba(167, 224, 188, .12); color: var(--mint); }
+  .audit-row .aico svg { width: 19px; height: 19px; }
+  .audit-row .atxt { flex: 1; min-width: 0; }
+  .audit-row b { display: block; font-size: 17px; line-height: 1.2; font-weight: 800; }
+  .audit-row small { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: rgba(255, 253, 242, .56); }
+  .audit-row time { font-size: 14px; font-weight: 700; color: rgba(255, 253, 242, .46); white-space: nowrap; }
+  .owner-chips { margin-top: 16px; }
+
+  /* lengkap */
+  .module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .module { min-height: 152px; padding: 18px 18px 16px; border-radius: 24px; background: var(--card); border: 1.5px solid var(--line); }
+  .module .m-ico { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 11px; border-radius: 14px; background: linear-gradient(140deg, rgba(94, 149, 107, .44), rgba(18, 63, 43, .64)); border: 1.5px solid rgba(167, 224, 188, .24); color: var(--mint); }
+  .module .m-ico svg { width: 23px; height: 23px; }
+  .module h3 { margin: 0 0 4px; font-size: 23px; line-height: 1.15; font-weight: 800; letter-spacing: -.3px; }
+  .module p { margin: 0; font-size: 16.5px; line-height: 1.32; font-weight: 600; color: rgba(255, 253, 242, .62); }
+  .module.ai { background: linear-gradient(140deg, rgba(243, 201, 105, .14), rgba(255, 255, 255, .05)); border-color: rgba(243, 201, 105, .34); }
+  .module.ai .m-ico { background: rgba(243, 201, 105, .16); border-color: rgba(243, 201, 105, .32); color: var(--gold); }
+  .module-foot { display: flex; align-items: center; gap: 10px; margin-top: 15px; font-size: 18px; font-weight: 600; color: rgba(255, 253, 242, .62); }
+  .module-foot svg { width: 19px; height: 19px; color: var(--gold); }
+
+  /* kenapa */
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+  .why { display: flex; align-items: flex-start; gap: 15px; min-height: 170px; padding: 21px; border-radius: 26px; background: var(--card); border: 1.5px solid var(--line); }
+  .why .w-ico { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 17px; background: linear-gradient(140deg, rgba(94, 149, 107, .46), rgba(18, 63, 43, .66)); border: 1.5px solid rgba(167, 224, 188, .26); color: var(--mint); }
+  .why .w-ico svg { width: 27px; height: 27px; }
+  .why h3 { margin: 0 0 5px; font-size: 27px; line-height: 1.12; font-weight: 800; letter-spacing: -.4px; }
+  .why p { margin: 0; font-size: 19px; line-height: 1.34; font-weight: 600; color: rgba(255, 253, 242, .66); }
+  .why.gold .w-ico { background: rgba(243, 201, 105, .15); border-color: rgba(243, 201, 105, .34); color: var(--gold); }
+  .audience { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+  .audience > span { margin-right: 4px; font-size: 18px; font-weight: 700; color: rgba(255, 253, 242, .56); }
+  .audience .chip { padding: 8px 14px; font-size: 17px; }
+
+  /* cta */
+  .cta-board { align-items: center; text-align: center; }
+  .cta-board .top { width: 100%; }
+  .cta-board .bottom { width: 100%; }
+  .cta-main { align-items: center; justify-content: center; text-align: center; padding-top: 0; }
+  .cta-logo { width: 124px; height: 124px; padding: 12px; border-radius: 32px; background: #FFFFFF; object-fit: contain; box-shadow: 0 24px 54px rgba(0, 0, 0, .42); margin-bottom: 14px; }
+  .cta-name { margin: 0; font-size: 82px; line-height: 1; font-weight: 800; letter-spacing: -2.6px; }
+  .cta-tagline { margin-top: 8px; font-size: 27px; font-weight: 800; letter-spacing: 2.6px; color: var(--mint); text-transform: uppercase; }
+  .cta-board h2 { margin: 17px 0 0; max-width: 880px; font-size: 43px; line-height: 1.14; font-weight: 800; letter-spacing: -1px; }
+  .cta-board h2 em { font-style: normal; color: var(--gold); }
+  .offer-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 900px; margin-top: 22px; }
+  .offer { padding: 17px 16px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); text-align: left; }
+  .offer .o-ico { width: 38px; height: 38px; display: grid; place-items: center; margin-bottom: 9px; border-radius: 12px; background: rgba(167, 224, 188, .14); color: var(--mint); }
+  .offer .o-ico svg { width: 21px; height: 21px; }
+  .offer b { display: block; font-size: 20px; line-height: 1.18; font-weight: 800; }
+  .offer span { display: block; margin-top: 4px; font-size: 15.5px; line-height: 1.32; font-weight: 600; color: rgba(255, 253, 242, .62); }
+  .cta-buy { display: inline-flex; align-items: center; gap: 11px; margin-top: 22px; padding: 18px 38px; border-radius: 999px; background: var(--gold); color: #2A1F05; font-size: 31px; font-weight: 800; box-shadow: 0 18px 44px rgba(0, 0, 0, .36); }
+  .cta-buy svg { width: 27px; height: 27px; }
+  .cta-under { margin-top: 10px; font-size: 20px; font-weight: 600; color: rgba(255, 253, 242, .66); }
+  .cta-under b { color: var(--cream); font-weight: 700; }
+  .cta-chips { margin-top: 17px; justify-content: center; }
+  .cta-chips .chip { font-size: 17px; padding: 9px 15px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .artboard.active { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 15.5 9.5"/></symbol>
+    <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 5v14M7.5 5v14M11 5v14M16 5v14M19.5 5v14"/><path d="M13.4 5v14M17.6 5v14" stroke-width="3"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16.5 14.5h2"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3.5h12V9"/><rect x="3.5" y="9" width="17" height="8.5" rx="2.5"/><path d="M7 14.5h10v6H7z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V12M11 20V5M17 20v-8M3 20h18"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 19 9.5a4.5 4.5 0 0 1-.5 8.5H7z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><polyline points="8.5 12.5 11 15 15.5 9.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3"/><polyline points="4 4 5 8 9 7"/><path d="M4 13a8 8 0 0 0 14.9 3"/><polyline points="20 20 19 16 15 17"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M17.5 14.5A5.5 5.5 0 0 1 21 20"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10l1.5-5h13L20 10"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0"/><path d="M6.5 12.5a9 9 0 0 1 11 0"/><path d="M10 16a4 4 0 0 1 4 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h.01M14 20h3M20 17v4h-3"/></symbol>
+    <symbol id="i-percent" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="3.5"/><path d="M10 13l9-9M15.5 7.5l2.5 2.5M18 5l2 2"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><polyline points="13 6 19 12 13 18"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+
+  <!-- 01 COVER -->
+  <section class="artboard active">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag gold">Lisensi aplikasi Android</span>
+    </header>
+    <div class="main cover-main">
+      <div class="cover-copy">
+        <span class="kicker"><svg class="ic"><use href="#i-phone"/></svg> Kasir Android untuk kafe &amp; toko</span>
+        <h1>Kasir, stok, laporan. <em>Semua di satu aplikasi.</em></h1>
+        <p class="sub">Jualan lebih rapi, stok terkontrol, dan laba terlihat jelas. <b>KalysPOS tetap jalan tanpa internet.</b></p>
+        <div class="check-list">
+          <div class="check-item"><span class="dot"><svg class="ic"><use href="#i-check"/></svg></span>Kasir cepat + struk Bluetooth</div>
+          <div class="check-item"><span class="dot"><svg class="ic"><use href="#i-check"/></svg></span>Stok &amp; HPP otomatis</div>
+          <div class="check-item"><span class="dot"><svg class="ic"><use href="#i-check"/></svg></span>Laporan laba sampai bersih</div>
+        </div>
+        <div class="cover-cta">
+          <span class="cta">Coba gratis 7 hari <svg class="ic"><use href="#i-arrow"/></svg></span>
+          <small>Lisensi fleksibel • Tersedia di lynk.id</small>
+        </div>
+      </div>
+      <div class="cover-visual">
+        <div class="float f3"><span class="fico"><svg class="ic"><use href="#i-check"/></svg></span><b>Offline siap</b></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="s-head">
+              <div><div class="t">Kalys Kopi</div><div class="d">Ringkasan hari ini</div></div>
+              <span class="s-pill mint">● Online</span>
+            </div>
+            <div class="s-hero">
+              <small>Omzet hari ini</small>
+              <strong>Rp 2.480.000</strong>
+              <span>+18% dari kemarin</span>
+            </div>
+            <div class="s-grid">
+              <div class="s-stat"><small>Transaksi</small><b>42 nota</b></div>
+              <div class="s-stat"><small>Laba kotor</small><b class="green">Rp 1.512.000</b></div>
+            </div>
+            <div class="s-chart"><i style="height:38%"></i><i style="height:56%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:84%"></i><i style="height:96%"></i></div>
+            <div class="s-line"><span>Stok perlu diisi</span><b>3 bahan</b></div>
+          </div>
+        </div>
+        <div class="float f1"><span class="fico"><svg class="ic"><use href="#i-box"/></svg></span><div><b>Stok berkurang otomatis</b><span>dari resep setiap penjualan</span></div></div>
+        <div class="float f2"><span class="fico"><svg class="ic"><use href="#i-chart"/></svg></span><div><b>Laba bersih akurat</b><span>biaya operasional ikut dihitung</span></div></div>
+      </div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+  <!-- 02 KASIR -->
+  <section class="artboard">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag">02 / 09 · Kasir</span>
+    </header>
+    <div class="main">
+      <span class="kicker"><svg class="ic"><use href="#i-barcode"/></svg> Kasir (POS)</span>
+      <h1>Transaksi cepat, <em>struk langsung cetak.</em></h1>
+      <p class="sub">Varian, catatan, diskon, voucher, open bill, dan split bill — semua beres di satu layar.</p>
+      <div class="split">
+        <div class="kasir-feats">
+          <div class="feat"><span class="ico"><svg class="ic"><use href="#i-scan"/></svg></span><div><b>Scan barcode</b><span>Pakai kamera HP atau pemindai Bluetooth.</span></div></div>
+          <div class="feat"><span class="ico"><svg class="ic"><use href="#i-repeat"/></svg></span><div><b>Favorit &amp; ulangi pesanan</b><span>Produk sering dibeli, sekali ketuk langsung masuk keranjang.</span></div></div>
+          <div class="feat"><span class="ico"><svg class="ic"><use href="#i-wallet"/></svg></span><div><b>Bayar gabungan</b><span>Tunai + QRIS, kartu, transfer, atau e-wallet. Nominal uang cepat.</span></div></div>
+          <div class="feat"><span class="ico"><svg class="ic"><use href="#i-printer"/></svg></span><div><b>Struk thermal &amp; tiket dapur</b><span>Cetak otomatis, 5 template struk, atau kirim via WhatsApp.</span></div></div>
+        </div>
+        <div class="kasir-phone-wrap">
+          <div class="phone">
+            <div class="screen">
+              <div class="s-head">
+                <div><div class="t">Kasir</div><div class="d">Shift pagi · Rina</div></div>
+                <span class="s-pill">Open bill 2</span>
+              </div>
+              <div class="s-grid">
+                <div class="s-prod"><div class="s-thumb">K</div><b>Kopi Susu</b><span>Rp 22.000</span><small>Less ice · Less sugar</small></div>
+                <div class="s-prod"><div class="s-thumb">A</div><b>Americano</b><span>Rp 18.000</span><small>Stok 24</small></div>
+                <div class="s-prod"><div class="s-thumb">R</div><b>Roti Bakar</b><span>Rp 18.000</span><small>Stok 12</small></div>
+                <div class="s-prod"><div class="s-thumb">E</div><b>Es Teh</b><span>Rp 12.000</span><small>Stok 40</small></div>
+              </div>
+              <div class="s-total">Total Rp 58.000 <span class="pay">Bayar</span></div>
+              <div class="s-note">Varian · Catatan · Diskon · Voucher</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+  <!-- 03 STOK & HPP -->
+  <section class="artboard">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag">03 / 09 · Stok &amp; HPP</span>
+    </header>
+    <div class="main">
+      <span class="kicker"><svg class="ic"><use href="#i-box"/></svg> Stok &amp; HPP otomatis</span>
+      <h1>Resep, stok, HPP <em>dihitung otomatis.</em></h1>
+      <p class="sub">Sekali produk terjual, stok bahan ikut turun. HPP dan margin langsung terbarui.</p>
+      <div class="two-col" style="margin-top:22px;">
+        <div class="panel panel-pad">
+          <div class="p-head">
+            <div class="p-title"><span class="p-ico"><svg class="ic"><use href="#i-box"/></svg></span>Resep Kopi Susu</div>
+            <span class="p-badge">HPP otomatis</span>
+          </div>
+          <div class="ing-row"><div class="nm">Biji espresso<small>18 gram</small></div><div class="pr">Rp 3.600</div></div>
+          <div class="ing-row"><div class="nm">Susu UHT<small>150 ml</small></div><div class="pr">Rp 2.700</div></div>
+          <div class="ing-row"><div class="nm">Gula aren<small>20 gram</small></div><div class="pr">Rp 600</div></div>
+          <div class="hpp-total">
+            <div><small>HPP per cup</small><b>Rp 6.900</b></div>
+            <div class="right"><small>Saran harga</small><b>Rp 22.000</b></div>
+          </div>
+          <div class="hint-line"><svg class="ic"><use href="#i-spark"/></svg><span>Margin 68% — harga jual dicek dari saran AI Kalys, tetap jalan offline.</span></div>
+        </div>
+        <div class="panel panel-pad">
+          <div class="p-head">
+            <div class="p-title"><span class="p-ico"><svg class="ic"><use href="#i-database"/></svg></span>Stok bahan</div>
+            <span class="p-badge gold">1 bahan menipis</span>
+          </div>
+          <div class="stock-row">
+            <div class="sr-top">Susu UHT <span>2.400 ml</span></div>
+            <small>stok aman · cukup untuk 16 cup</small>
+            <div class="bar"><i style="width:62%"></i></div>
+          </div>
+          <div class="stock-row">
+            <div class="sr-top">Biji espresso <span>600 g</span></div>
+            <small>stok aman · cukup untuk 33 cup</small>
+            <div class="bar"><i style="width:45%"></i></div>
+          </div>
+          <div class="stock-row">
+            <div class="sr-top">Gula aren <span class="warn">300 g · menipis</span></div>
+            <small>di bawah stok minimum</small>
+            <div class="bar warn"><i style="width:22%"></i></div>
+          </div>
+          <div class="hint-line"><svg class="ic"><use href="#i-truck"/></svg><span>Catat pembelian pemasok: stok naik, HPP rata-rata dihitung ulang.</span></div>
+        </div>
+      </div>
+      <div class="chips stock-chips">
+        <span class="chip mint"><svg class="ic"><use href="#i-calendar"/></svg> FEFO &amp; kedaluwarsa</span>
+        <span class="chip mint"><svg class="ic"><use href="#i-alert"/></svg> Waste + alasan</span>
+        <span class="chip mint"><svg class="ic"><use href="#i-check-c"/></svg> Daftar belanja otomatis</span>
+        <span class="chip mint"><svg class="ic"><use href="#i-box"/></svg> Stok opname</span>
+      </div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+  <!-- 04 LAPORAN -->
+  <section class="artboard">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag">04 / 09 · Laporan</span>
+    </header>
+    <div class="main">
+      <span class="kicker"><svg class="ic"><use href="#i-chart"/></svg> Laporan &amp; laba bersih</span>
+      <h1>Laba bersih akurat, <em>ekspor Excel &amp; PDF.</em></h1>
+      <p class="sub">Bukan cuma omzet. Biaya operasional ikut dihitung, jadi laba yang terlihat benar-benar laba.</p>
+      <div class="kpi-row">
+        <div class="kpi"><small>Omzet bulan ini</small><b>Rp 24,8 jt</b><em>+18% dari bulan lalu</em></div>
+        <div class="kpi mint"><small>Laba bersih</small><b>Rp 9,6 jt</b><em>setelah semua biaya</em></div>
+        <div class="kpi gold"><small>Margin bersih</small><b>38,7%</b><em>sehat &amp; terukur</em></div>
+      </div>
+      <div class="report-panel">
+        <div>
+          <div class="rp-title">Omzet 7 hari terakhir <span>Rp 8,4 jt</span></div>
+          <div class="bars">
+            <div class="col"><i style="height:38%"></i><span>S</span></div>
+            <div class="col"><i style="height:57%"></i><span>S</span></div>
+            <div class="col"><i style="height:46%"></i><span>R</span></div>
+            <div class="col"><i style="height:72%"></i><span>K</span></div>
+            <div class="col"><i style="height:63%"></i><span>J</span></div>
+            <div class="col"><i style="height:90%"></i><span>S</span></div>
+            <div class="col"><i style="height:98%"></i><span>M</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="rp-title">Biaya operasional <span>bulan ini</span></div>
+          <div class="cost-row"><span>Sewa tempat</span><b>Rp 2.500.000</b></div>
+          <div class="cost-row"><span>Gaji karyawan</span><b>Rp 3.000.000</b></div>
+          <div class="cost-row"><span>Listrik &amp; air</span><b>Rp 450.000</b></div>
+          <div class="cost-row"><span>Lain-lain</span><b>Rp 310.000</b></div>
+          <div class="cost-total"><span>Total biaya</span><b>Rp 6.260.000</b></div>
+        </div>
+      </div>
+      <div class="chips report-chips">
+        <span class="chip solid"><svg class="ic"><use href="#i-doc"/></svg> Ekspor Excel &amp; PDF</span>
+        <span class="chip"><svg class="ic"><use href="#i-sync"/></svg> Bandingkan periode</span>
+        <span class="chip"><svg class="ic"><use href="#i-clock"/></svg> Ringkasan harian otomatis</span>
+        <span class="chip"><svg class="ic"><use href="#i-printer"/></svg> Laporan shift (Z)</span>
+      </div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+  <!-- 05 SINKRON -->
+  <section class="artboard">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag">05 / 09 · Multi-HP &amp; sinkron</span>
+    </header>
+    <div class="main">
+      <span class="kicker"><svg class="ic"><use href="#i-sync"/></svg> Multi-HP &amp; sinkron cloud</span>
+      <h1>Satu toko, beberapa HP. <em>Tetap sinkron.</em></h1>
+      <p class="sub">Data utama aman di HP. Saat online, semua menyesuaikan lewat <b>Google Sheet milik toko sendiri.</b></p>
+      <div class="sync-panel">
+        <div class="mini-phone"><div class="mini-screen"><div class="ms-head"></div><i class="green"></i><i></i><i class="short"></i><i></i><i class="green short"></i><i></i></div></div>
+        <div class="sync-arrow">
+          <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h36"/><polyline points="32 3 40 8 32 13"/><path d="M44 16H8"/><polyline points="16 11 8 16 16 21"/></svg>
+          <span>PUSH &amp; PULL</span>
+        </div>
+        <div class="hub">
+          <div class="hub-ico"><svg class="ic"><use href="#i-cloud"/></svg></div>
+          <b>Google Sheet Toko</b>
+          <span>Template Apps Script siap pakai — satu URL /exec untuk toko Anda.</span>
+          <span class="hub-tag"><svg class="ic"><use href="#i-sync"/></svg> Sinkron tiap 10–15 detik saat aktif</span>
+        </div>
+        <div class="sync-arrow">
+          <svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h36"/><polyline points="32 3 40 8 32 13"/><path d="M44 16H8"/><polyline points="16 11 8 16 16 21"/></svg>
+          <span>PUSH &amp; PULL</span>
+        </div>
+        <div class="mini-phone"><div class="mini-screen"><div class="ms-head"></div><i></i><i class="green"></i><i></i><i class="short"></i><i class="green"></i><i class="short"></i></div></div>
+      </div>
+      <div class="sync-cols">
+        <div class="sync-card">
+          <h3><svg class="ic"><use href="#i-cloud"/></svg> Cloud mandiri per toko</h3>
+          <ul>
+            <li><svg class="ic"><use href="#i-check"/></svg> Pakai akun Google toko sendiri, tanpa server tambahan.</li>
+            <li><svg class="ic"><use href="#i-check"/></svg> QR penautan HP lain &amp; daftar perangkat, maks. 3 HP cloud — bisa dicabut.</li>
+          </ul>
+        </div>
+        <div class="sync-card">
+          <h3><svg class="ic"><use href="#i-wifi"/></svg> Tetap andal saat offline</h3>
+          <ul>
+            <li><svg class="ic"><use href="#i-check"/></svg> Kasir jalan tanpa sinyal; antrean dikirim ulang saat online.</li>
+            <li><svg class="ic"><use href="#i-check"/></svg> Sinkron Wi-Fi lokal jadi cadangan, tanpa pengaturan.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+  <!-- 06 OWNER -->
+  <section class="artboard">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag">06 / 09 · Owner &amp; keamanan</span>
+    </header>
+    <div class="main">
+      <span class="kicker"><svg class="ic"><use href="#i-shield"/></svg> Owner &amp; keamanan</span>
+      <h1>Owner tetap <em>pegang kendali.</em></h1>
+      <p class="sub">Menu penting dikunci PIN. Setiap diskon, void, dan kas keluar tercatat di log audit.</p>
+      <div class="owner-grid">
+        <div class="owner-card owner-lock">
+          <div class="big-lock"><svg class="ic"><use href="#i-lock"/></svg></div>
+          <h3>Mode Owner</h3>
+          <p>Buka laporan &amp; pengaturan tanpa harus membuka shift kasir.</p>
+          <div class="pin-row"><i></i><i></i><i></i><i></i></div>
+          <div class="mini-feats">
+            <div class="mini-feat"><svg class="ic"><use href="#i-check"/></svg> Masuk mode owner dengan PIN owner</div>
+            <div class="mini-feat"><svg class="ic"><use href="#i-check"/></svg> Kunci otomatis setelah aplikasi idle</div>
+            <div class="mini-feat"><svg class="ic"><use href="#i-check"/></svg> PIN karyawan disimpan ter-hash + salt</div>
+          </div>
+        </div>
+        <div class="owner-card audit-card">
+          <div class="audit-head">
+            <h3><svg class="ic"><use href="#i-doc"/></svg> Log audit</h3>
+            <span>Hari ini</span>
+          </div>
+          <div class="audit-row"><span class="aico"><svg class="ic"><use href="#i-percent"/></svg></span><div class="atxt"><b>Diskon nota 10%</b><small>Rina · Rp 12.000</small></div><time>10:42</time></div>
+          <div class="audit-row"><span class="aico"><svg class="ic"><use href="#i-undo"/></svg></span><div class="atxt"><b>Void nota #A-104</b><small>Rina · butuh PIN owner</small></div><time>11:15</time></div>
+          <div class="audit-row"><span class="aico"><svg class="ic"><use href="#i-cash"/></svg></span><div class="atxt"><b>Kas kecil keluar</b><small>Rp 50.000 · beli es batu</small></div><time>13:05</time></div>
+          <div class="audit-row"><span class="aico"><svg class="ic"><use href="#i-alert"/></svg></span><div class="atxt"><b>Waste dicatat</b><small>2 susu rusak · Rina</small></div><time>15:20</time></div>
+        </div>
+      </div>
+      <div class="chips owner-chips">
+        <span class="chip mint"><svg class="ic"><use href="#i-key"/></svg> Masuk mode owner tanpa buka shift</span>
+        <span class="chip"><svg class="ic"><use href="#i-database"/></svg> Cadangan luar HP + uji restore</span>
+        <span class="chip"><svg class="ic"><use href="#i-shield"/></svg> Salah PIN 5× → terkunci 60 detik</span>
+        <span class="chip"><svg class="ic"><use href="#i-users"/></svg> Hak akses per menu</span>
+      </div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+  <!-- 07 LENGKAP -->
+  <section class="artboard">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag">07 / 09 · Manajemen usaha</span>
+    </header>
+    <div class="main">
+      <span class="kicker"><svg class="ic"><use href="#i-store"/></svg> Manajemen usaha lengkap</span>
+      <h1>Bukan cuma kasir — <em>seluruh usaha terhubung.</em></h1>
+      <p class="sub">Kelola pelanggan, pemasok, karyawan, cabang, sampai kas harian dari satu aplikasi.</p>
+      <div class="module-grid">
+        <div class="module">
+          <div class="m-ico"><svg class="ic"><use href="#i-users"/></svg></div>
+          <h3>Pelanggan &amp; Poin</h3>
+          <p>Member, kunjungan, total belanja, dan poin. Terhubung tombol WA.</p>
+        </div>
+        <div class="module">
+          <div class="m-ico"><svg class="ic"><use href="#i-truck"/></svg></div>
+          <h3>Pemasok &amp; Pembelian</h3>
+          <p>Catat barang masuk, stok naik, HPP rata-rata terbarui.</p>
+        </div>
+        <div class="module">
+          <div class="m-ico"><svg class="ic"><use href="#i-user"/></svg></div>
+          <h3>Karyawan &amp; Shift</h3>
+          <p>Akun + PIN sendiri, riwayat shift beserta omzetnya.</p>
+        </div>
+        <div class="module">
+          <div class="m-ico"><svg class="ic"><use href="#i-store"/></svg></div>
+          <h3>Cabang</h3>
+          <p>Profil toko per cabang; struk dan nota ikut cabang aktif.</p>
+        </div>
+        <div class="module">
+          <div class="m-ico"><svg class="ic"><use href="#i-cash"/></svg></div>
+          <h3>Kas &amp; Biaya</h3>
+          <p>Kas kecil, pengeluaran, tutup kasir dan selisihnya.</p>
+        </div>
+        <div class="module ai">
+          <div class="m-ico"><svg class="ic"><use href="#i-spark"/></svg></div>
+          <h3>Asisten AI Kalys</h3>
+          <p>Saran harga, stok, diskon, dan cadangan — jalan offline.</p>
+        </div>
+      </div>
+      <div class="module-foot"><svg class="ic"><use href="#i-check-c"/></svg><span>Semua modul sudah ada di dalam aplikasi — bukan add-on terpisah.</span></div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+  <!-- 08 KENAPA -->
+  <section class="artboard">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag">08 / 09 · Kenapa KalysPOS</span>
+    </header>
+    <div class="main">
+      <span class="kicker"><svg class="ic"><use href="#i-star"/></svg> Kenapa KalysPOS</span>
+      <h1>Dibangun untuk <em>jualan nyata di lapangan.</em></h1>
+      <p class="sub">Bukan aplikasi demo. KalysPOS dipakai harian untuk transaksi, stok, dan laporan toko.</p>
+      <div class="why-grid">
+        <div class="why">
+          <div class="w-ico"><svg class="ic"><use href="#i-wifi"/></svg></div>
+          <div><h3>Offline dulu</h3><p>Internet mati? Kasir tetap jalan, struk tetap cetak, data tersimpan di HP.</p></div>
+        </div>
+        <div class="why">
+          <div class="w-ico"><svg class="ic"><use href="#i-database"/></svg></div>
+          <div><h3>Data milik toko</h3><p>Tersimpan di HP sendiri. Sinkron cloud opsional lewat Google Sheet milik Anda.</p></div>
+        </div>
+        <div class="why gold">
+          <div class="w-ico"><svg class="ic"><use href="#i-key"/></svg></div>
+          <div><h3>Lisensi fleksibel</h3><p>Coba gratis 7 hari. Pilih 1, 6, 12, 24 bulan atau seumur hidup.</p></div>
+        </div>
+        <div class="why">
+          <div class="w-ico"><svg class="ic"><use href="#i-sync"/></svg></div>
+          <div><h3>Selalu diperbarui</h3><p>Pemberitahuan versi baru di aplikasi. Pasang update tanpa kehilangan data.</p></div>
+        </div>
+      </div>
+      <div class="audience">
+        <span>Cocok untuk:</span>
+        <span class="chip mint">Kafe &amp; warung kopi</span>
+        <span class="chip">Toko &amp; retail</span>
+        <span class="chip">Resto kecil</span>
+        <span class="chip">Usaha keluarga</span>
+      </div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+  <!-- 09 CTA -->
+  <section class="artboard cta-board">
+    <header class="top">
+      <div class="brand"><span class="mark"><img src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/icon.png" alt="KalysPOS"></span><b>KalysPOS</b></div>
+      <span class="tag gold">09 / 09 · Mulai sekarang</span>
+    </header>
+    <div class="main cta-main">
+      <img class="cta-logo" src="https://raw.githubusercontent.com/wikarr14/KalysPOS-Release/main/iklan/logo.png" alt="KalysPOS">
+      <div class="cta-name">KalysPOS</div>
+      <div class="cta-tagline">Mudah, Cepat, Terarah</div>
+      <h2>Satu aplikasi untuk kasir, stok, dan laba — <em>coba gratis 7 hari.</em></h2>
+      <div class="offer-row">
+        <div class="offer">
+          <div class="o-ico"><svg class="ic"><use href="#i-phone"/></svg></div>
+          <b>APK Android</b>
+          <span>Pasang di HP atau tablet Android.</span>
+        </div>
+        <div class="offer">
+          <div class="o-ico"><svg class="ic"><use href="#i-key"/></svg></div>
+          <b>Lisensi fleksibel</b>
+          <span>1 / 6 / 12 / 24 bulan atau seumur hidup.</span>
+        </div>
+        <div class="offer">
+          <div class="o-ico"><svg class="ic"><use href="#i-store"/></svg></div>
+          <b>Untuk satu toko</b>
+          <span>Satu lisensi bisa dipakai di beberapa HP toko.</span>
+        </div>
+      </div>
+      <div class="cta-buy"><svg class="ic"><use href="#i-star"/></svg> Beli di lynk.id</div>
+      <div class="cta-under">Cari <b>KalysPOS</b> di lynk.id • Tersedia lisensi sesuai kebutuhan</div>
+      <div class="chips cta-chips">
+        <span class="chip mint"><svg class="ic"><use href="#i-check-c"/></svg> Coba gratis 7 hari</span>
+        <span class="chip"><svg class="ic"><use href="#i-wifi"/></svg> Tetap jalan offline</span>
+        <span class="chip"><svg class="ic"><use href="#i-sync"/></svg> Update dari dalam aplikasi</span>
+      </div>
+    </div>
+    <footer class="bottom"><span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span><span class="lynk">Tersedia di lynk.id</span></footer>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    var boards = Array.prototype.slice.call(document.querySelectorAll('.artboard'));
+    var params = new URLSearchParams(location.search);
+    var hash = parseInt((location.hash || '').replace('#', ''), 10);
+    var index = (!isNaN(hash) && hash >= 1 && hash <= boards.length) ? hash - 1 : parseInt(params.get('i') || '0', 10);
+    if (isNaN(index) || index < 0 || index >= boards.length) index = 0;
+    function show(next) {
+      index = (next + boards.length) % boards.length;
+      boards.forEach(function (board, i) { board.classList.toggle('active', i === index); });
+    }
+    show(index);
+
+    // Sembunyikan badge/bar yang disisipkan layanan hosting saat dirender.
+    function hideHostUi() {
+      document.querySelectorAll('pagelive-badge').forEach(function (el) {
+        el.style.setProperty('display', 'none', 'important');
+      });
+      document.querySelectorAll('body > div').forEach(function (el) {
+        if (el.id === 'stage') return;
+        var s = el.getAttribute('style') || '';
+        if (s.indexOf('position:fixed') !== -1 || s.indexOf('position: fixed') !== -1) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+    hideHostUi();
+    new MutationObserver(hideHostUi).observe(document.documentElement, { childList: true, subtree: true });
+    setInterval(hideHostUi, 250);
+
+    var stage = document.getElementById('stage');
+    function fit() {
+      var k = Math.min(window.innerWidth / 1080, window.innerHeight / 1080);
+      stage.style.transform = 'scale(' + k + ')';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        show(index + (e.key === 'ArrowRight' ? 1 : -1));
+        try { history.replaceState(null, '', '#' + (index + 1)); } catch (err) {}
+      }
+    });
+    window.addEventListener('hashchange', function () {
+      var h = parseInt((location.hash || '').replace('#', ''), 10);
+      if (!isNaN(h) && h >= 1 && h <= boards.length) show(h - 1);
+    });
+  })();
+</script>
+</body>
+</html>

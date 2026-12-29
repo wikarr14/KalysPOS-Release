@@ -1,79 +1,41 @@
 name: Render Iklan
-
 on:
   push:
-    paths:
-      - "iklan/**"
-      - ".github/workflows/iklan.yml"
+    paths: ['iklan/**', '.github/workflows/iklan.yml']
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 40
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      # Model VoxCPM2 besar (beberapa GB); simpan di cache supaya render
-      # berikutnya tidak mengunduh ulang.
-      - name: Cache model VoxCPM2
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/huggingface
-          key: voxcpm2-${{ runner.os }}-v1
-
-      - name: Pasang dependensi suara
-        run: |
-          python -m pip install --upgrade pip
-          pip install --no-cache-dir torch==2.5.1 torchaudio==2.5.1 \
-            --index-url https://download.pytorch.org/whl/cpu \
-            --extra-index-url https://pypi.org/simple
-          pip install --no-cache-dir voxcpm soundfile
-
-      - name: Buat voice over (VoxCPM2)
-        timeout-minutes: 110
-        run: python iklan/voice.py
-
-      - name: Pasang Chromium untuk render
-        run: |
-          pip install --no-cache-dir playwright
-          python -m playwright install --with-deps chromium
-
-      - name: Render bingkai iklan
-        timeout-minutes: 40
-        run: python iklan/render.py
-
-      - name: Pasang ffmpeg
+          python-version: '3.11'
+      - name: Pasang alat render
         run: |
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg
-
-      - name: Gabung video 1080x1920
+          pip install edge-tts==7.4.3 playwright
+          python -m playwright install --with-deps chromium
+      - name: Rekam narasi, campur musik, render animasi
         run: |
-          ffmpeg -y -framerate 30 -i iklan_build/frames/frame_%05d.jpg \
-            -i iklan_build/voice.wav \
-            -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 30 \
-            -c:a aac -b:a 192k -movflags +faststart -shortest \
-            iklan_build/kalyspos-iklan.mp4
-          ls -lh iklan_build
-
+          python iklan/voice.py
+          python iklan/audio.py
+          python iklan/render.py
+      - name: Gabung MP4 9:16 (H.264 + AAC)
+        run: |
+          ffmpeg -y -framerate 30 -i iklan_build/frames/frame_%05d.jpg -i iklan_build/mix.wav \
+            -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.1 \
+            -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+            -c:a aac -b:a 256k -ar 48000 -ac 2 \
+            -movflags +faststart -shortest iklan_build/kalyspos-iklan.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 iklan_build/kalyspos-iklan.mp4
       - name: Terbitkan ke Rilis
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view iklan --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create iklan --repo "$GITHUB_REPOSITORY" \
-                 --title "Iklan KalysPOS" \
-                 --notes "Video iklan KalysPOS 9:16 dengan voice over VoxCPM2. Unduh kalyspos-iklan.mp4."
-          gh release upload iklan iklan_build/kalyspos-iklan.mp4 iklan_build/voice.wav \
-            --repo "$GITHUB_REPOSITORY" --clobber
-          echo "Selesai: https://github.com/$GITHUB_REPOSITORY/releases/download/iklan/kalyspos-iklan.mp4"
+          gh release view iklan >/dev/null 2>&1 || gh release create iklan --title 'Iklan KalysPOS' --notes 'KalysPOS • 1080 × 1920 • Bahasa Indonesia'
+          gh release upload iklan iklan_build/kalyspos-iklan.mp4 iklan_build/mix.wav --clobber

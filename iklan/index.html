@@ -1,635 +1,522 @@
 <!doctype html>
 <html lang="id">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Iklan KalysPOS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KalysPOS — Iklan 9:16</title>
 <style>
-  :root {
-    --deep: #061C13;
-    --green: #123F2B;
-    --green2: #0C2E1F;
-    --leaf: #5E956B;
-    --mint: #A7E0BC;
-    --cream: #FFFDF2;
-    --gold: #F3C969;
-    --line: rgba(255, 253, 242, .16);
-    --card: rgba(255, 255, 255, .07);
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: #04140D;
-    overflow: hidden;
-    font-family: 'Plus Jakarta Sans', 'DejaVu Sans', sans-serif;
-  }
-  body { display: flex; align-items: center; justify-content: center; }
-  body.render { display: block; }
-
-  #stage {
-    position: relative;
-    width: 1080px;
-    height: 1920px;
-    flex: none;
-    overflow: hidden;
-    transform-origin: center center;
-    background:
-      radial-gradient(900px 900px at 15% 8%, rgba(94, 149, 107, .42), transparent 60%),
-      radial-gradient(900px 1000px at 92% 92%, rgba(243, 201, 105, .14), transparent 55%),
-      linear-gradient(160deg, #0B2E20 0%, #072117 48%, #04150E 100%);
-    color: var(--cream);
-  }
-
-  #brand {
-    position: absolute;
-    top: 84px;
-    left: 76px;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    z-index: 20;
-  }
-  #brand img {
-    width: 96px;
-    height: 96px;
-    border-radius: 28px;
-    background: #FFFFFF;
-    padding: 10px;
-    object-fit: contain;
-  }
-  #brand span {
-    font-size: 44px;
-    font-weight: 800;
-    letter-spacing: -.5px;
-  }
-  #stepLabel {
-    position: absolute;
-    top: 112px;
-    right: 76px;
-    font-size: 28px;
-    font-weight: 700;
-    color: rgba(255, 253, 242, .55);
-    z-index: 20;
-  }
-  #progress {
-    position: absolute;
-    left: 76px;
-    right: 76px;
-    bottom: 64px;
-    height: 10px;
-    border-radius: 999px;
-    background: rgba(255, 253, 242, .14);
-    overflow: hidden;
-    z-index: 20;
-  }
-  #progressFill {
-    height: 100%;
-    width: 0;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--leaf), var(--mint));
-  }
-
-  .scene {
-    position: absolute;
-    inset: 0;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 248px 76px 180px;
-    z-index: 10;
-  }
-  .a { opacity: 0; will-change: transform, opacity; }
-
-  .kicker {
-    display: inline-block;
-    padding: 14px 34px;
-    border-radius: 999px;
-    border: 2px solid rgba(167, 224, 188, .45);
-    background: rgba(167, 224, 188, .12);
-    color: var(--mint);
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: 4px;
-    margin-bottom: 36px;
-  }
-  .headline {
-    margin: 0 0 30px;
-    font-size: 90px;
-    font-weight: 800;
-    line-height: 1.06;
-    letter-spacing: -1.5px;
-    max-width: 930px;
-  }
-  .headline em { font-style: normal; color: var(--mint); }
-  .sub {
-    margin: 0;
-    font-size: 38px;
-    font-weight: 600;
-    line-height: 1.35;
-    color: rgba(255, 253, 242, .8);
-    max-width: 880px;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 18px;
-    margin-top: 42px;
-  }
-  .chip {
-    padding: 18px 34px;
-    border-radius: 999px;
-    border: 2px solid rgba(255, 253, 242, .22);
-    background: rgba(255, 255, 255, .06);
-    font-size: 32px;
-    font-weight: 700;
-    color: var(--cream);
-  }
-  .chip.solid { background: var(--cream); color: var(--green2); border-color: var(--cream); }
-  .chip.gold { background: var(--gold); color: #2A1F05; border-color: var(--gold); }
-
-  .pill {
-    display: inline-block;
-    margin-bottom: 42px;
-    padding: 30px 62px;
-    border-radius: 999px;
-    background: var(--cream);
-    color: var(--green2);
-    font-size: 84px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    box-shadow: 0 26px 70px rgba(0, 0, 0, .35);
-  }
-
-  .phone {
-    width: 580px;
-    padding: 22px;
-    border-radius: 72px;
-    border: 14px solid #1D5037;
-    background: #08241A;
-    box-shadow: 0 40px 90px rgba(0, 0, 0, .5);
-    margin-top: 46px;
-  }
-  .screen {
-    border-radius: 46px;
-    background: #E8F5E9;
-    color: #17251C;
-    padding: 24px;
-    text-align: left;
-    overflow: hidden;
-  }
-  .s-head {
-    border-radius: 24px;
-    background: linear-gradient(135deg, #0C2E1F, #123F2B);
-    color: var(--cream);
-    padding: 20px 24px;
-    margin-bottom: 20px;
-  }
-  .s-head .t { font-size: 28px; font-weight: 800; }
-  .s-head .d { font-size: 19px; opacity: .75; margin-top: 4px; font-weight: 600; }
-  .s-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #FFFFFF;
-    border-radius: 20px;
-    padding: 16px 20px;
-    margin-bottom: 12px;
-    font-size: 22px;
-    font-weight: 700;
-    border: 1px solid #E2ECE4;
-  }
-  .s-row small { display: block; font-size: 17px; font-weight: 600; color: #6E7A72; margin-top: 2px; }
-  .s-row .val { color: #123F2B; font-weight: 800; font-size: 22px; }
-  .s-bar {
-    height: 12px;
-    border-radius: 999px;
-    background: #DCE9DF;
-    overflow: hidden;
-    margin-top: 8px;
-  }
-  .s-bar i { display: block; height: 100%; border-radius: 999px; background: #5E956B; }
-  .s-bar.warn i { background: #D9534F; }
-  .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .s-tile {
-    background: #FFFFFF;
-    border: 1px solid #E2ECE4;
-    border-radius: 20px;
-    padding: 16px;
-    font-size: 19px;
-    font-weight: 700;
-  }
-  .s-tile b { display: block; font-size: 21px; margin-bottom: 4px; }
-  .s-tile span { color: #5E956B; font-size: 18px; font-weight: 800; }
-  .s-total {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-radius: 22px;
-    background: #123F2B;
-    color: var(--cream);
-    padding: 18px 22px;
-    margin-top: 6px;
-    font-size: 24px;
-    font-weight: 800;
-  }
-  .s-total .pay {
-    background: var(--gold);
-    color: #2A1F05;
-    padding: 10px 22px;
-    border-radius: 999px;
-    font-size: 21px;
-  }
-  .s-note {
-    margin-top: 14px;
-    font-size: 18px;
-    font-weight: 700;
-    color: #2F6B4C;
-  }
-
-  .toast {
-    margin-top: 30px;
-    padding: 20px 40px;
-    border-radius: 999px;
-    background: rgba(167, 224, 188, .16);
-    border: 2px solid rgba(167, 224, 188, .5);
-    color: var(--mint);
-    font-size: 34px;
-    font-weight: 700;
-  }
-
-  .cards { width: 100%; max-width: 930px; margin-top: 50px; display: flex; flex-direction: column; gap: 22px; }
-  .card {
-    display: flex;
-    align-items: center;
-    gap: 26px;
-    width: 100%;
-    padding: 30px 34px;
-    border-radius: 34px;
-    background: var(--card);
-    border: 2px solid var(--line);
-    text-align: left;
-  }
-  .card .mark {
-    width: 84px;
-    height: 84px;
-    border-radius: 26px;
-    flex: none;
-    background: linear-gradient(140deg, #2E7A52, #123F2B);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 38px;
-    font-weight: 800;
-    color: var(--mint);
-  }
-  .card b { display: block; font-size: 36px; font-weight: 800; margin-bottom: 6px; }
-  .card span { font-size: 28px; font-weight: 600; color: rgba(255, 253, 242, .72); line-height: 1.3; }
-
-  .nota { width: 100%; max-width: 900px; margin-top: 40px; text-align: left;
-    border-radius: 40px; background: var(--card); border: 2px solid var(--line); padding: 40px; }
-  .nota h3 { margin: 0 0 24px; font-size: 34px; font-weight: 800; color: var(--mint); }
-  .nota .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
-    padding: 20px 0; border-bottom: 2px dashed rgba(255, 253, 242, .14); }
-  .nota .item:last-of-type { border-bottom: none; }
-  .nota .item b { font-size: 32px; font-weight: 700; display: block; }
-  .nota .item span { font-size: 25px; font-weight: 600; color: rgba(255, 253, 242, .66); }
-  .nota .item .price { font-size: 32px; font-weight: 800; color: var(--gold); white-space: nowrap; }
-  .nota .total { display: flex; justify-content: space-between; align-items: center; margin-top: 18px;
-    padding-top: 26px; border-top: 2px solid var(--line); font-size: 36px; font-weight: 800; }
-  .nota .total span { color: var(--gold); }
-
-  .stats { display: flex; gap: 20px; width: 100%; max-width: 930px; margin-top: 44px; }
-  .stat { flex: 1; padding: 28px 18px; border-radius: 32px; background: var(--card); border: 2px solid var(--line); }
-  .stat b { display: block; font-size: 24px; font-weight: 700; color: rgba(255, 253, 242, .68); }
-  .stat span { display: block; margin-top: 10px; font-size: 44px; font-weight: 800; color: var(--mint); }
-  .chart { display: flex; align-items: flex-end; justify-content: center; gap: 18px;
-    width: 100%; max-width: 880px; height: 280px; margin-top: 40px; }
-  .chart i { flex: 1; border-radius: 14px 14px 6px 6px; background: linear-gradient(180deg, var(--mint), #2E7A52); }
-  .chart i:nth-child(odd) { background: linear-gradient(180deg, var(--gold), #8C6A1E); opacity: .85; }
-
-  .lock {
-    width: 210px;
-    height: 210px;
-    margin-top: 20px;
-    border-radius: 64px;
-    background: linear-gradient(140deg, #2E7A52, #0C2E1F);
-    border: 3px solid rgba(167, 224, 188, .4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 30px 70px rgba(0, 0, 0, .4);
-  }
-  .lock svg { width: 112px; height: 112px; }
-
-  .devices { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 54px; }
-  .device {
-    width: 250px;
-    padding: 20px;
-    border-radius: 44px;
-    background: #08241A;
-    border: 10px solid #1D5037;
-  }
-  .device .scr { height: 250px; border-radius: 28px; background: #E8F5E9; padding: 16px; }
-  .device .scr i { display: block; height: 14px; border-radius: 8px; background: #C9DDD0; margin-bottom: 12px; }
-  .device .scr i:first-child { height: 46px; background: linear-gradient(135deg, #0C2E1F, #123F2B); margin-bottom: 18px; }
-  .sync {
-    font-size: 64px;
-    color: var(--gold);
-    font-weight: 800;
-  }
-
-  .ctaLogo {
-    width: 300px;
-    height: 300px;
-    border-radius: 76px;
-    background: #FFFFFF;
-    padding: 28px;
-    object-fit: contain;
-    box-shadow: 0 40px 90px rgba(0, 0, 0, .45);
-  }
-  .ctaName { font-size: 132px; font-weight: 800; letter-spacing: -3px; margin: 34px 0 10px; }
-  .ctaTag { font-size: 46px; font-weight: 700; color: var(--mint); letter-spacing: 2px; }
-  .ctaLink { margin-top: 54px; }
-
-  #hint {
-    position: absolute;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 40;
-    font-size: 26px;
-    font-weight: 700;
-    color: rgba(255, 253, 242, .65);
-    background: rgba(0, 0, 0, .35);
-    padding: 10px 24px;
-    border-radius: 999px;
-    display: none;
-  }
-  body.render #hint { display: none; }
-  body:not(.render) #hint { display: block; }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 600; src: url('../promo/fonts/PlusJakartaSans-SemiBold.ttf') format('truetype'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; src: url('../promo/fonts/PlusJakartaSans-Bold.ttf') format('truetype'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 800; src: url('../promo/fonts/PlusJakartaSans-ExtraBold.ttf') format('truetype'); }
+  body { margin: 0; background: #020e0b; display: grid; place-items: center; min-height: 100dvh; color: #fff8e6; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  canvas { width: min(100vw, 56.25dvh); height: auto; display: block; box-shadow: 0 30px 90px #000a; }
+  button { position: fixed; bottom: 5%; left: 50%; transform: translateX(-50%); border: none; border-radius: 999px; padding: 16px 30px; background: #f3c969; color: #102b24; font: 800 16px 'Plus Jakarta Sans', system-ui, sans-serif; box-shadow: 0 10px 34px #0009; }
+  .hint { position: fixed; top: 14px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; color: rgba(255,248,230,.5); pointer-events: none; }
+  img.asset { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 </style>
-</head>
-<body>
-<div id="stage">
-  <div id="brand"><img src="logo.png" alt="KalysPOS"><span>KalysPOS</span></div>
-  <div id="stepLabel">1 / 9</div>
-  <div id="hint">Pratinjau iklan — tekan F5 untuk mengulang</div>
-
-  <!-- 0: Hook -->
-  <section class="scene">
-    <div class="pill a" data-at="0.05" data-y="70">CUKUP SATU PONSEL</div>
-    <h1 class="headline a" data-at="0.35">Kasir, stok, laporan — <em>semua di satu aplikasi.</em></h1>
-    <p class="sub a" data-at="0.7">KalysPOS jalan offline di HP Android toko Anda.</p>
-    <div class="chips a" data-at="0.95">
-      <span class="chip solid">Kasir (POS)</span>
-      <span class="chip">Stok &amp; Bahan</span>
-      <span class="chip">Laporan Laba</span>
-    </div>
-    <div class="phone a" data-at="1.15" data-y="80">
-      <div class="screen">
-        <div class="s-head">
-          <div class="t">Kalys Kopi</div>
-          <div class="d">Ringkasan hari ini</div>
-        </div>
-        <div class="s-row"><div>Omzet hari ini<small>sudah lunas</small></div><div class="val">Rp 2.480.000</div></div>
-        <div class="s-row"><div>Transaksi<small>42 nota</small></div><div class="val">42</div></div>
-        <div class="s-row"><div>Laba kotor<small>margin 61%</small></div><div class="val">Rp 1.512.000</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1: Kasir -->
-  <section class="scene">
-    <div class="kicker a" data-at="0.05">KASIR (POS)</div>
-    <h1 class="headline a" data-at="0.2">Transaksi cepat, <em>struk langsung cetak.</em></h1>
-    <div class="phone a" data-at="0.5" data-y="70">
-      <div class="screen">
-        <div class="s-head">
-          <div class="t">Kasir</div>
-          <div class="d">Pilih produk, masuk keranjang</div>
-        </div>
-        <div class="s-grid">
-          <div class="s-tile"><b>Kopi Susu</b><span>Rp 22.000</span></div>
-          <div class="s-tile"><b>Americano</b><span>Rp 18.000</span></div>
-          <div class="s-tile"><b>Roti Bakar</b><span>Rp 18.000</span></div>
-          <div class="s-tile"><b>Es Teh</b><span>Rp 12.000</span></div>
-        </div>
-        <div class="s-total">Total Rp 58.000 <span class="pay">Bayar</span></div>
-        <div class="s-note">Varian, catatan, diskon — struk thermal Bluetooth</div>
-      </div>
-    </div>
-    <div class="toast a" data-at="1.0">Struk tercetak dari printer Bluetooth</div>
-  </section>
-
-  <!-- 2: Stok bahan -->
-  <section class="scene">
-    <div class="kicker a" data-at="0.05">STOK BAHAN</div>
-    <h1 class="headline a" data-at="0.2">Resep per varian, <em>stok berkurang otomatis.</em></h1>
-    <div class="phone a" data-at="0.5" data-y="70">
-      <div class="screen">
-        <div class="s-head">
-          <div class="t">Bahan &amp; HPP</div>
-          <div class="d">Kopi Susu · Susu 150 ml, Espresso 18 g</div>
-        </div>
-        <div class="s-row"><div>Susu UHT<small>sisa 2.400 ml</small><div class="s-bar"><i style="width:62%"></i></div></div><div class="val">Rp 18</div></div>
-        <div class="s-row"><div>Biji Espresso<small>sisa 600 g</small><div class="s-bar"><i style="width:45%"></i></div></div><div class="val">Rp 120</div></div>
-        <div class="s-row"><div>Gula Aren<small>sisa 300 g · menipis</small><div class="s-bar warn"><i style="width:22%"></i></div></div><div class="val">Rp 15</div></div>
-        <div class="s-note">Stok produk ikut sisa bahan — terjual 1 kopi, stok turun sendiri.</div>
-      </div>
-    </div>
-    <div class="toast a" data-at="1.1">Stok bahan −150 ml tercatat otomatis</div>
-  </section>
-
-  <!-- 3: Anti rugi -->
-  <section class="scene">
-    <div class="kicker a" data-at="0.05">ANTI RUGI</div>
-    <h1 class="headline a" data-at="0.2">Kedaluwarsa &amp; waste <em>tak lagi lolos.</em></h1>
-    <div class="cards">
-      <div class="card a" data-at="0.45" data-y="60">
-        <div class="mark">!</div>
-        <div><b>Peringatan kedaluwarsa</b><span>Batch paling cepat habis dipakai dulu (FEFO), sisa kedaluwarsa bisa langsung dibuang.</span></div>
-      </div>
-      <div class="card a" data-at="0.7" data-y="60">
-        <div class="mark">%</div>
-        <div><b>Waste dengan alasan</b><span>Rusak, tumpah, kedaluwarsa — stok berkurang dan kerugiannya masuk laporan.</span></div>
-      </div>
-      <div class="card a" data-at="0.95" data-y="60">
-        <div class="mark">+</div>
-        <div><b>Daftar belanja otomatis</b><span>Bahan menipis dan pemakaian rata-rata dihitung jadi saran jumlah beli.</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4: Pembelian bahan -->
-  <section class="scene">
-    <div class="kicker a" data-at="0.05">PEMBELIAN BAHAN</div>
-    <h1 class="headline a" data-at="0.2">Sekali catat, <em>stok &amp; HPP beres.</em></h1>
-    <div class="nota a" data-at="0.55" data-y="70">
-      <h3>Nota pembelian bahan</h3>
-      <div class="item">
-        <div><b>Gula Aren</b><span>1 kg → 1.000 gram · kedaluwarsa 30 hari</span></div>
-        <div class="price">Rp 15.000</div>
-      </div>
-      <div class="item">
-        <div><b>Susu UHT</b><span>2 liter → 2.000 ml · batch dicatat</span></div>
-        <div class="price">Rp 36.000</div>
-      </div>
-      <div class="item">
-        <div><b>Biji Espresso</b><span>1 kg → 1.000 gram</span></div>
-        <div class="price">Rp 120.000</div>
-      </div>
-      <div class="total">Total nota <span>Rp 171.000</span></div>
-    </div>
-    <div class="chips a" data-at="1.0">
-      <span class="chip">Harga rata-rata dihitung</span>
-      <span class="chip solid">HPP produk ikut naik</span>
-    </div>
-  </section>
-
-  <!-- 5: Laporan -->
-  <section class="scene">
-    <div class="kicker a" data-at="0.05">LAPORAN</div>
-    <h1 class="headline a" data-at="0.2">Omzet, laba bersih, <em>produk terlaris.</em></h1>
-    <div class="stats a" data-at="0.45">
-      <div class="stat"><b>Omzet</b><span>Rp 2,4 jt</span></div>
-      <div class="stat"><b>Laba bersih</b><span>Rp 1,5 jt</span></div>
-      <div class="stat"><b>Margin</b><span>61%</span></div>
-    </div>
-    <div class="chart a" data-at="0.6" data-y="40">
-      <i style="height:38%"></i><i style="height:56%"></i><i style="height:44%"></i>
-      <i style="height:72%"></i><i style="height:64%"></i><i style="height:85%"></i><i style="height:96%"></i>
-    </div>
-    <div class="chips a" data-at="0.95">
-      <span class="chip solid">Ekspor ke Excel</span>
-      <span class="chip">Hitung per rentang tanggal</span>
-    </div>
-  </section>
-
-  <!-- 6: Owner zone -->
-  <section class="scene">
-    <div class="kicker a" data-at="0.05">KHUSUS OWNER</div>
-    <h1 class="headline a" data-at="0.2">Menu owner <em>dikunci PIN.</em></h1>
-    <div class="lock a" data-at="0.5" data-y="50">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#A7E0BC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="4" y="10" width="16" height="11" rx="3"></rect>
-        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-        <circle cx="12" cy="15.5" r="1.6" fill="#A7E0BC" stroke="none"></circle>
-      </svg>
-    </div>
-    <div class="chips a" data-at="0.8">
-      <span class="chip gold">Owner Zone</span>
-      <span class="chip">Atur stok manual</span>
-      <span class="chip">Menu owner di navigasi samping</span>
-    </div>
-  </section>
-
-  <!-- 7: Offline & sinkron -->
-  <section class="scene">
-    <div class="kicker a" data-at="0.05">OFFLINE &amp; SINKRON</div>
-    <h1 class="headline a" data-at="0.2">Tanpa internet, <em>tetap jalan.</em></h1>
-    <div class="devices a" data-at="0.5" data-y="60">
-      <div class="device"><div class="scr"><i></i><i></i><i></i><i></i><i></i></div></div>
-      <div class="sync">⇄</div>
-      <div class="device"><div class="scr"><i></i><i></i><i></i><i></i><i></i></div></div>
-    </div>
-    <div class="chips a" data-at="0.9">
-      <span class="chip solid">Data di HP sendiri</span>
-      <span class="chip">Sinkron antar HP kasir</span>
-      <span class="chip">Cadangan otomatis</span>
-    </div>
-  </section>
-
-  <!-- 8: CTA -->
-  <section class="scene" style="padding-top: 300px;">
-    <img class="ctaLogo a" src="logo.png" alt="KalysPOS" data-at="0.05" data-y="60">
-    <div class="ctaName a" data-at="0.3">KalysPOS</div>
-    <div class="ctaTag a" data-at="0.55">MUDAH, CEPAT, TERARAH</div>
-    <div class="chips ctaLink a" data-at="0.85">
-      <span class="chip solid">Unduh APK di GitHub</span>
-      <span class="chip">KalysPOS Release</span>
-    </div>
-    <p class="sub a" data-at="1.1" style="margin-top: 44px;">Kasir • Stok Bahan • Pembelian • Laporan</p>
-  </section>
-
-  <div id="progress"><div id="progressFill"></div></div>
+<img class="asset" id="cafe" src="assets/cafe-owner.jpg" alt="">
+<img class="asset" id="phone" src="assets/phone-check.jpg" alt="">
+<img class="asset" id="pour" src="assets/barista-pour.jpg" alt="">
+<img class="asset" id="logo" src="icon.png" alt="">
+<div style="position:absolute;left:-9999px;top:0;width:1px;overflow:hidden" aria-hidden="true">
+  <span style="font-family:'Plus Jakarta Sans';font-weight:600">Aa</span>
+  <span style="font-family:'Plus Jakarta Sans';font-weight:700">Aa</span>
+  <span style="font-family:'Plus Jakarta Sans';font-weight:800">Aa</span>
 </div>
-
+<canvas width="1080" height="1920" aria-label="Iklan KalysPOS 9:16"></canvas>
+<button hidden>Putar iklan</button>
+<div class="hint" hidden>Pratinjau animasi tanpa suara — narasi dan musik ada di MP4 hasil render</div>
 <script>
-  let TL = [];
+const W = 540, H = 960;
+const cv = document.querySelector('canvas'), c = cv.getContext('2d');
+const btn = document.querySelector('button'), hint = document.querySelector('.hint');
+const INK = '#08352d', CREAM = '#fff8e6', MINT = '#a7e0bc', GOLD = '#f3c969', SOFT = 'rgba(255,248,230,.72)', RED = '#ff9a7a';
+const FONT = "'Plus Jakarta Sans', Arial, sans-serif";
+let TL = [], TOTAL = 0, t = 0, playing = false, raf = 0, started = 0;
 
-  function easeOut(p) { return 1 - Math.pow(1 - p, 3); }
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const back = x => { x = clamp(x); const k = 1.5; return 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); };
+const rng = (u, a, b) => clamp((u - a) / (b - a));
+const fadeIn = (u, a, b) => easeOut(rng(u, a, b));
+const img = id => document.getElementById(id);
 
-  function initRender(timeline) {
-    TL = timeline;
-    document.body.classList.add('render');
-    window.setTime(0);
+function rr(x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function fillRR(x, y, w, h, r, col) { c.fillStyle = col; rr(x, y, w, h, r); c.fill(); }
+function txt(s, x, y, size, color, o = {}) {
+  c.save();
+  c.globalAlpha *= (o.alpha === undefined ? 1 : o.alpha);
+  c.fillStyle = color;
+  c.textAlign = o.align || 'center';
+  c.textBaseline = o.base || 'alphabetic';
+  c.font = (o.weight || 800) + ' ' + size + 'px ' + (o.serif ? 'Georgia, serif' : FONT);
+  if (o.spacing !== undefined) { try { c.letterSpacing = o.spacing + 'px'; } catch (e) {} }
+  c.fillText(s, x, y);
+  c.restore();
+}
+function warmGlow(x, y, r, a) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(255,180,94,' + a + ')');
+  g.addColorStop(1, 'rgba(255,180,94,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+function baseBg() {
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#072d23'); g.addColorStop(.5, '#041a14'); g.addColorStop(1, '#020e0b');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+function vignette() {
+  const g = c.createRadialGradient(W / 2, H * .48, H * .25, W / 2, H * .5, H * .78);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+function photo(im, zoom, ox, oy, alpha, tint) {
+  if (!im.naturalWidth) return;
+  const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * zoom;
+  const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  c.save();
+  c.globalAlpha = alpha;
+  c.drawImage(im, (W - dw) / 2 + ox, (H - dh) / 2 + oy, dw, dh);
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgba(4,30,23,' + (.55 * tint) + ')');
+  g.addColorStop(.45, 'rgba(10,52,40,' + (.26 * tint) + ')');
+  g.addColorStop(1, 'rgba(2,14,11,' + (.94 * tint) + ')');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const w = c.createRadialGradient(430, 200, 0, 430, 200, 380);
+  w.addColorStop(0, 'rgba(255,170,80,' + (.26 * tint) + ')');
+  w.addColorStop(1, 'rgba(255,170,80,0)');
+  c.fillStyle = w; c.fillRect(0, 0, W, H);
+  c.restore();
+}
+function drawPhone(x, y, w, h, r = 32) {
+  const g = c.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, '#e4bb77'); g.addColorStop(.25, '#243330'); g.addColorStop(.6, '#d3dcd4'); g.addColorStop(1, '#36312a');
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 34; c.shadowOffsetY = 14;
+  fillRR(x, y, w, h, r, g); c.restore();
+  fillRR(x + 3, y + 3, w - 6, h - 6, r - 2, '#04150f');
+  fillRR(x + 10, y + 14, w - 20, h - 32, r - 8, '#06201a');
+}
+function drawCheck(cx, cy, r, bg, fg) {
+  c.fillStyle = bg; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+  c.strokeStyle = fg; c.lineWidth = r * 0.22; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(cx - r * .42, cy + r * .02); c.lineTo(cx - r * .1, cy + r * .34); c.lineTo(cx + r * .45, cy - r * .32); c.stroke();
+}
+
+/* ---------- ADEGAN ---------- */
+function sceneHook(u, d) {
+  c.fillStyle = '#041a14'; c.fillRect(0, 0, W, H);
+  photo(img('cafe'), 1.08 + 0.03 * (u / d), -10, -20, 0.85, 1);
+  const lp = fadeIn(u, 0, 0.25);
+  c.save(); c.globalAlpha *= lp;
+  fillRR(160, 76, 220, 36, 18, 'rgba(255,154,122,.16)');
+  c.strokeStyle = 'rgba(255,154,122,.6)'; c.lineWidth = 1.5; rr(160, 76, 220, 36, 18); c.stroke();
+  txt('KELUHAN OWNER', 270, 100, 16, RED, { spacing: 2.5 });
+  c.restore();
+  const rows = [
+    { t: 0.05, a: 'Stok selalu', b: 'SELISIH' },
+    { t: 1.45, a: 'Laba cuma', b: 'DIKIRA-KIRA' },
+    { t: 2.95, a: 'Kasir harus', b: 'ONLINE' }
+  ];
+  rows.forEach((r, i) => {
+    const p = rng(u, r.t, r.t + 0.42);
+    if (p <= 0) return;
+    const e = easeOut(p);
+    const active = u >= r.t && (i === rows.length - 1 || u < rows[i + 1].t + 0.05);
+    const y = 250 + i * 150;
+    c.save();
+    c.globalAlpha *= e * (active ? 1 : 0.4);
+    c.translate(0, (1 - e) * 34);
+    txt(r.a, 270, y + 18, 26, MINT, { weight: 700, spacing: 1 });
+    txt(r.b, 270, y + 86, i === 1 ? 56 : 70, active ? CREAM : SOFT, { weight: 800, spacing: -1 });
+    if (i === 0) {
+      const ul = easeInOut(rng(u, r.t + 0.45, r.t + 0.85));
+      c.strokeStyle = RED; c.lineWidth = 5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(112, y + 102); c.lineTo(112 + 316 * ul, y + 102); c.stroke();
+    }
+    c.restore();
+  });
+  vignette();
+}
+
+function sceneTwist(u, d) {
+  c.fillStyle = '#041a14'; c.fillRect(0, 0, W, H);
+  photo(img('phone'), 1.1 + 0.04 * (u / d), 20, 40, 0.78, 1);
+  const p1 = fadeIn(u, 0.05, 0.45);
+  c.save(); c.globalAlpha *= p1; c.translate(0, (1 - p1) * 22);
+  txt('Kalau itu yang bikin pusing,', 270, 306, 28, SOFT, { weight: 600 });
+  c.restore();
+  if (u > 1.85) {
+    const p2 = back(rng(u, 1.85, 2.3));
+    c.save();
+    c.globalAlpha *= clamp(rng(u, 1.85, 2.12));
+    c.translate(270, 468); c.scale(0.9 + 0.1 * p2, 0.9 + 0.1 * p2);
+    txt('KASIRNYA', 0, 0, 84, CREAM, { weight: 800, spacing: -2 });
+    txt('BELUM BENAR.', 0, 82, 68, GOLD, { weight: 800, spacing: -2 });
+    c.restore();
   }
+  vignette();
+}
 
-  function setTime(t) {
-    const scenes = document.querySelectorAll('.scene');
+function sceneIntro(u, d) {
+  baseBg();
+  photo(img('pour'), 1.12 + 0.03 * (u / d), -20, -10, 0.5, 1);
+  if (u > 0.05) {
+    const lp = back(rng(u, 0.05, 0.5));
+    c.save();
+    c.globalAlpha *= clamp(rng(u, 0.05, 0.25));
+    c.translate(270, 350); c.scale(0.72 + 0.28 * lp, 0.72 + 0.28 * lp);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 42; c.shadowOffsetY = 14;
+    rr(-70, -70, 140, 140, 34); c.clip(); c.drawImage(img('logo'), -70, -70, 140, 140); c.restore();
+    c.restore();
+  }
+  txt('KalysPOS', 270, 490, 64, CREAM, { weight: 800, spacing: -2, alpha: fadeIn(u, 0.3, 0.75) });
+  txt('Mudah, Cepat, Terarah', 270, 530, 24, MINT, { weight: 600, alpha: fadeIn(u, 0.6, 1.0) });
+  const chips = [['Kasir', 1.4], ['Stok', 1.85], ['Laporan', 2.3]];
+  const cw = 124, total = chips.length * cw + 24 * (chips.length - 1);
+  chips.forEach(([label, t0], i) => {
+    const p = fadeIn(u, t0, t0 + 0.35);
+    if (p <= 0) return;
+    const x = 270 - total / 2 + i * (cw + 24);
+    c.save(); c.globalAlpha *= p; c.translate(0, (1 - p) * 18);
+    fillRR(x, 580, cw, 48, 24, 'rgba(167,224,188,.12)');
+    c.strokeStyle = 'rgba(167,224,188,.45)'; c.lineWidth = 1.5; rr(x, 580, cw, 48, 24); c.stroke();
+    txt(label, x + cw / 2, 611, 20, CREAM, { weight: 700 });
+    c.restore();
+  });
+  const po = fadeIn(u, 3.45, 3.9);
+  if (po > 0) {
+    c.save(); c.globalAlpha *= po;
+    fillRR(135, 680, 270, 54, 27, 'rgba(243,201,105,.14)');
+    c.strokeStyle = 'rgba(243,201,105,.55)'; c.lineWidth = 1.5; rr(135, 680, 270, 54, 27); c.stroke();
+    txt('Jalan tanpa internet', 270, 714, 22, GOLD, { weight: 700 });
+    c.restore();
+  }
+  vignette();
+}
+
+function sceneKasir(u, d) {
+  baseBg(); warmGlow(420, 220, 330, .35);
+  txt('PESANAN TINGGAL', 270, 118, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
+  txt('Diketuk. Tercetak.', 270, 170, 44, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
+  drawPhone(145, 218, 250, 420);
+  txt('Pesanan #028', 167, 278, 19, CREAM, { weight: 700, align: 'left' });
+  const items = [['Kopi susu', 'Rp24.000'], ['Croissant', 'Rp18.000']];
+  items.forEach(([n, v], i) => {
+    const y = 322 + i * 40;
+    txt(n, 167, y, 18, SOFT, { weight: 600, align: 'left' });
+    txt(v, 373, y, 18, CREAM, { weight: 700, align: 'right' });
+    c.strokeStyle = 'rgba(255,248,230,.10)'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(167, y + 13); c.lineTo(373, y + 13); c.stroke();
+  });
+  txt('Total', 167, 420, 18, SOFT, { weight: 600, align: 'left' });
+  txt('Rp42.000', 373, 422, 26, GOLD, { weight: 800, align: 'right' });
+  const press = clamp(rng(u, 0.95, 1.06) - rng(u, 1.28, 1.45));
+  const bp = fadeIn(u, 0.35, 0.7);
+  c.save(); c.globalAlpha *= bp; c.translate(270, 492); c.scale(1 - 0.06 * press, 1 - 0.06 * press);
+  fillRR(-95, -25, 190, 50, 16, press > 0.2 ? CREAM : MINT);
+  txt('BAYAR', 0, 8, 22, INK, { weight: 800, spacing: 1 });
+  if (press > 0.2) {
+    c.strokeStyle = 'rgba(167,224,188,.7)'; c.lineWidth = 2;
+    c.beginPath(); c.arc(0, 0, 30 + (u - 0.95) * 160, 0, 7); c.stroke();
+  }
+  c.restore();
+  const rp = easeOut(rng(u, 1.75, 2.35));
+  if (rp > 0) {
+    const ry = 480 + rp * 165;
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+    fillRR(170, ry, 200, 206, 6, '#fffaf0'); c.restore();
+    c.save(); c.beginPath(); c.rect(170, ry, 200, 206); c.clip();
+    txt('KAFE SORE', 270, ry + 34, 17, INK, { weight: 800, spacing: 1.5 });
+    txt('No. 028  •  16:20', 270, ry + 55, 12, 'rgba(8,53,45,.7)', { weight: 600 });
+    c.strokeStyle = 'rgba(8,53,45,.28)'; c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(186, ry + 67); c.lineTo(354, ry + 67); c.stroke(); c.setLineDash([]);
+    txt('1 × Kopi susu', 186, ry + 94, 14, INK, { weight: 600, align: 'left' });
+    txt('Rp24.000', 354, ry + 94, 14, INK, { weight: 700, align: 'right' });
+    txt('1 × Croissant', 186, ry + 118, 14, INK, { weight: 600, align: 'left' });
+    txt('Rp18.000', 354, ry + 118, 14, INK, { weight: 700, align: 'right' });
+    txt('LUNAS', 270, ry + 162, 18, '#16714c', { weight: 800, spacing: 2.5 });
+    txt('Terima kasih', 270, ry + 188, 12, 'rgba(8,53,45,.7)', { weight: 600 });
+    c.restore();
+  }
+  txt('Scan barcode • Bayar gabungan • Struk thermal', 270, 876, 17, MINT, { weight: 600, alpha: fadeIn(u, 3.0, 3.4) });
+  vignette();
+}
+
+function sceneStok(u, d) {
+  baseBg(); warmGlow(460, 170, 310, .3);
+  txt('RESEP & STOK', 270, 110, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
+  txt('Stok turun otomatis,', 270, 164, 40, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
+  txt('HPP ikut terhitung.', 270, 212, 40, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.2, 0.6) });
+  const cp = fadeIn(u, 0.35, 0.8);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 26);
+  fillRR(60, 270, 420, 364, 28, 'rgba(8,45,35,.8)');
+  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(60, 270, 420, 364, 28); c.stroke();
+  txt('Kopi susu terjual 1×', 90, 318, 20, CREAM, { weight: 700, align: 'left' });
+  fillRR(316, 297, 136, 30, 15, 'rgba(167,224,188,.16)');
+  txt('18 g + 150 ml', 384, 317, 13, MINT, { weight: 700 });
+  const rows = [
+    { t: 0.8, name: 'Biji kopi', from: 500, to: 482, unit: 'g' },
+    { t: 1.7, name: 'Susu', from: 1000, to: 850, unit: 'ml' }
+  ];
+  let y = 382;
+  rows.forEach(r => {
+    const show = clamp(rng(u, r.t - 0.15, r.t + 0.15));
+    if (show <= 0) { y += 92; return; }
+    const p = easeOut(rng(u, r.t, r.t + 1.0));
+    const cur = Math.round(r.from - (r.from - r.to) * p);
+    c.save(); c.globalAlpha *= show;
+    txt(r.name, 90, y, 20, SOFT, { weight: 600, align: 'left' });
+    txt(cur.toLocaleString('id-ID') + ' ' + r.unit, 390, y, 22, CREAM, { weight: 700, align: 'right' });
+    fillRR(90, y + 14, 300, 10, 5, 'rgba(255,248,230,.12)');
+    const wf = 300 * (1 - (1 - r.to / r.from) * p);
+    fillRR(90, y + 14, wf, 10, 5, MINT);
+    c.restore();
+    y += 92;
+  });
+  const hp = fadeIn(u, 4.35, 4.75);
+  if (hp > 0) {
+    c.save(); c.globalAlpha *= hp;
+    c.strokeStyle = 'rgba(255,248,230,.14)'; c.beginPath(); c.moveTo(90, 558); c.lineTo(450, 558); c.stroke();
+    txt('HPP per cup', 90, 602, 20, SOFT, { weight: 700, align: 'left' });
+    txt('Rp6.400', 450, 604, 34, GOLD, { weight: 800, align: 'right' });
+    c.restore();
+  }
+  c.restore();
+  txt('FEFO • Waste • Daftar belanja', 270, 696, 18, MINT, { weight: 600, alpha: fadeIn(u, 5.0, 5.5) });
+  vignette();
+}
+
+function sceneLaba(u, d) {
+  baseBg(); warmGlow(120, 210, 310, .22);
+  txt('LAPORAN', 270, 110, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
+  txt('Laba bersih,', 270, 164, 44, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
+  txt('bukan cuma omzet.', 270, 214, 44, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.15, 0.55) });
+  const cp = fadeIn(u, 0.4, 0.85);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 26);
+  fillRR(60, 270, 420, 410, 28, 'rgba(8,45,35,.8)');
+  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(60, 270, 420, 410, 28); c.stroke();
+  const rows = [
+    { t: 0.9, name: 'Omzet', val: '1.200.000' },
+    { t: 2.75, name: 'HPP', val: '−516.000' },
+    { t: 3.35, name: 'Biaya operasional', val: '−300.000' }
+  ];
+  let y = 322;
+  rows.forEach(r => {
+    const p = fadeIn(u, r.t, r.t + 0.4);
+    if (p <= 0) { y += 62; return; }
+    c.save(); c.globalAlpha *= p;
+    txt(r.name, 90, y, 21, SOFT, { weight: 600, align: 'left' });
+    txt('Rp' + r.val, 450, y, 22, CREAM, { weight: 700, align: 'right' });
+    c.strokeStyle = 'rgba(255,248,230,.08)'; c.beginPath(); c.moveTo(90, y + 16); c.lineTo(450, y + 16); c.stroke();
+    c.restore();
+    y += 62;
+  });
+  const lp = fadeIn(u, 4.75, 5.15);
+  if (lp > 0) {
+    c.save(); c.globalAlpha *= lp;
+    const count = easeOut(rng(u, 4.75, 6.0));
+    const value = Math.round(384000 * count);
+    txt('LABA BERSIH', 90, 536, 16, MINT, { weight: 800, spacing: 2, align: 'left' });
+    fillRR(324, 508, 126, 36, 18, 'rgba(167,224,188,.16)');
+    txt('Margin 32%', 387, 532, 15, MINT, { weight: 700 });
+    txt('Rp' + value.toLocaleString('id-ID'), 90, 606, 50, GOLD, { weight: 800, align: 'left', spacing: -1 });
+    c.restore();
+  }
+  c.restore();
+  txt('Ekspor Excel & PDF • Perbandingan periode', 270, 748, 17, MINT, { weight: 600, alpha: fadeIn(u, 5.6, 6.1) });
+  vignette();
+}
+
+function sceneOwner(u, d) {
+  baseBg(); warmGlow(430, 150, 310, .26);
+  txt('HAK AKSES', 270, 110, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
+  txt('Laporan & setelan', 270, 164, 42, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
+  txt('terkunci PIN.', 270, 212, 42, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.15, 0.55) });
+  const cp = fadeIn(u, 0.35, 0.8);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 24);
+  fillRR(90, 264, 360, 350, 30, 'rgba(8,45,35,.82)');
+  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(90, 264, 360, 350, 30); c.stroke();
+  const open = easeInOut(rng(u, 2.35, 2.7));
+  c.save(); c.translate(0, -10 * open);
+  c.strokeStyle = MINT; c.lineWidth = 9; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(244, 390); c.lineTo(244, 370); c.arc(270, 370, 26, Math.PI, 0); c.lineTo(296, 390); c.stroke();
+  c.restore();
+  fillRR(230, 388, 80, 58, 14, open > 0.6 ? '#1b7a53' : MINT);
+  c.fillStyle = INK; c.beginPath(); c.arc(270, 412, 7, 0, 7); c.fill();
+  for (let i = 0; i < 6; i++) {
+    const f = rng(u, 1.25 + i * 0.16, 1.42 + i * 0.16);
+    const cx = 198 + i * 29;
+    c.beginPath(); c.arc(cx, 494, 9, 0, 7);
+    c.fillStyle = f > 0.5 ? MINT : 'rgba(255,248,230,.16)'; c.fill();
+    c.strokeStyle = 'rgba(167,224,188,.5)'; c.lineWidth = 1.5; c.stroke();
+  }
+  const ok = fadeIn(u, 2.55, 2.9);
+  if (ok > 0) txt('Akses owner diberikan', 270, 562, 21, MINT, { weight: 800, alpha: ok });
+  else txt('Masukkan PIN owner', 270, 562, 18, SOFT, { weight: 600, alpha: fadeIn(u, 1.0, 1.3) });
+  c.restore();
+  txt('Karyawan fokus jualan,', 270, 700, 32, CREAM, { weight: 800, alpha: fadeIn(u, 2.95, 3.4) });
+  txt('bukan lihat omzet.', 270, 742, 32, SOFT, { weight: 700, alpha: fadeIn(u, 3.1, 3.55) });
+  txt('Kunci otomatis saat idle • Log audit', 270, 812, 17, MINT, { weight: 600, alpha: fadeIn(u, 4.0, 4.5) });
+  vignette();
+}
+
+function sceneSync(u, d) {
+  baseBg(); warmGlow(120, 140, 310, .22);
+  txt('SINKRON', 270, 110, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
+  txt('Satu toko,', 270, 164, 44, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
+  txt('banyak HP.', 270, 214, 44, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.12, 0.5) });
+  const p1 = fadeIn(u, 0.4, 0.85);
+  drawPhone(52, 278, 180, 286, 26);
+  drawPhone(308, 278, 180, 286, 26);
+  c.save(); c.globalAlpha *= p1;
+  txt('HP Kasir', 142, 322, 17, CREAM, { weight: 700 });
+  txt('Pesanan #028', 142, 362, 14, SOFT, { weight: 600 });
+  txt('Lunas', 142, 390, 14, MINT, { weight: 700 });
+  txt('HP Owner', 398, 322, 17, CREAM, { weight: 700 });
+  txt('Laba hari ini', 398, 362, 14, SOFT, { weight: 600 });
+  txt('Rp384.000', 398, 390, 16, GOLD, { weight: 800 });
+  c.restore();
+  const sp = fadeIn(u, 2.2, 2.6);
+  if (sp > 0) {
+    c.save(); c.globalAlpha *= sp;
+    c.strokeStyle = 'rgba(243,201,105,.5)'; c.lineWidth = 3; c.setLineDash([6, 8]); c.lineDashOffset = -u * 34;
+    c.beginPath(); c.moveTo(236, 428); c.lineTo(304, 428); c.stroke(); c.setLineDash([]);
+    const flow = (u * 1.3) % 1;
+    for (let k = 0; k < 2; k++) {
+      const x = 238 + ((flow + k * 0.5) % 1) * 64;
+      c.fillStyle = GOLD; c.beginPath(); c.arc(x, 428, 4, 0, 7); c.fill();
+    }
+    const ok = fadeIn(u, 2.35, 2.75);
+    if (ok > 0) { c.globalAlpha *= ok; drawCheck(142, 512, 18, MINT, '#041a14'); drawCheck(398, 512, 18, MINT, '#041a14'); }
+    c.restore();
+  }
+  const cs = fadeIn(u, 4.3, 4.7);
+  if (cs > 0) {
+    c.save(); c.globalAlpha *= cs; c.translate(0, (1 - cs) * 20);
+    fillRR(60, 612, 420, 92, 26, 'rgba(8,45,35,.82)');
+    c.strokeStyle = 'rgba(167,224,188,.3)'; c.lineWidth = 1.5; rr(60, 612, 420, 92, 26); c.stroke();
+    c.strokeStyle = MINT; c.lineWidth = 2.5;
+    c.strokeRect(84, 638, 34, 38); c.beginPath(); c.moveTo(84, 651); c.lineTo(118, 651); c.moveTo(84, 664); c.lineTo(118, 664);
+    c.moveTo(95, 638); c.lineTo(95, 676); c.moveTo(107, 638); c.lineTo(107, 676); c.stroke();
+    txt('Google Sheet milik toko sendiri', 138, 650, 19, CREAM, { weight: 700, align: 'left' });
+    txt('Data tetap jadi milik Anda', 138, 680, 15, MINT, { weight: 600, align: 'left' });
+    c.restore();
+  }
+  const c2 = fadeIn(u, 5.45, 5.85);
+  if (c2 > 0) {
+    c.save(); c.globalAlpha *= c2; c.translate(0, (1 - c2) * 18);
+    fillRR(60, 722, 420, 64, 24, 'rgba(243,201,105,.12)');
+    c.strokeStyle = 'rgba(243,201,105,.4)'; c.lineWidth = 1.5; rr(60, 722, 420, 64, 24); c.stroke();
+    txt('Sinkron Wi-Fi lokal • Antre saat offline', 270, 762, 18, GOLD, { weight: 700 });
+    c.restore();
+  }
+  vignette();
+}
+
+function sceneCta(u, d) {
+  baseBg();
+  photo(img('pour'), 1.15 + 0.03 * (u / d), 0, -40, 0.34, 1);
+  warmGlow(270, 380, 350, .35);
+  if (u > 0.05) {
+    const lp = back(rng(u, 0.05, 0.5));
+    c.save();
+    c.globalAlpha *= clamp(rng(u, 0.05, 0.25));
+    c.translate(270, 300); c.scale(0.72 + 0.28 * lp, 0.72 + 0.28 * lp);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 44; c.shadowOffsetY = 16;
+    rr(-64, -64, 128, 128, 32); c.clip(); c.drawImage(img('logo'), -64, -64, 128, 128); c.restore();
+    c.restore();
+  }
+  txt('KalysPOS', 270, 440, 62, CREAM, { weight: 800, spacing: -2, alpha: fadeIn(u, 0.3, 0.7) });
+  txt('Mudah, Cepat, Terarah', 270, 478, 22, MINT, { weight: 600, alpha: fadeIn(u, 0.45, 0.85) });
+  txt('Coba gratis', 270, 600, 52, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.8, 1.15) });
+  if (u > 2.8) {
+    const p2 = back(rng(u, 2.8, 3.25));
+    c.save();
+    c.globalAlpha *= clamp(rng(u, 2.8, 3.05));
+    c.translate(270, 720); c.scale(0.8 + 0.2 * p2, 0.8 + 0.2 * p2);
+    txt('7 HARI', 0, 0, 104, GOLD, { weight: 800, spacing: -3 });
+    c.restore();
+  }
+  const p3 = fadeIn(u, 4.3, 4.7);
+  if (p3 > 0) {
+    c.save(); c.globalAlpha *= p3; c.translate(0, (1 - p3) * 16);
+    fillRR(160, 766, 220, 64, 32, MINT);
+    txt('lynk.id', 270, 809, 34, INK, { weight: 800, spacing: -.5 });
+    c.restore();
+  }
+  txt('APK Android • Data milik toko • Tanpa langganan', 270, 884, 16, SOFT, { weight: 600, alpha: fadeIn(u, 5.2, 5.7) });
+  vignette();
+}
+
+const SCENES = { hook: sceneHook, twist: sceneTwist, intro: sceneIntro, kasir: sceneKasir, stok: sceneStok, laba: sceneLaba, owner: sceneOwner, sync: sceneSync, cta: sceneCta };
+
+function chrome() {
+  c.fillStyle = 'rgba(255,248,230,.12)'; c.fillRect(0, 0, W, 4);
+  c.fillStyle = GOLD; c.fillRect(0, 0, W * clamp(TOTAL ? t / TOTAL : 0), 4);
+  const i = TL.findIndex(s => t < s.end);
+  const id = i < 0 ? '' : TL[i].id;
+  if (id !== 'cta') {
+    c.save(); c.globalAlpha *= .92;
+    fillRR(20, 22, 116, 30, 15, 'rgba(4,21,14,.62)');
+    c.fillStyle = MINT; c.beginPath(); c.arc(36, 37, 4, 0, 7); c.fill();
+    txt('KalysPOS', 88, 42, 14, CREAM, { weight: 800, spacing: -.2 });
+    c.restore();
+  }
+}
+
+function drawAt(time) {
+  t = clamp(time, 0, TOTAL);
+  c.setTransform(2, 0, 0, 2, 0, 0);
+  c.clearRect(0, 0, W, H);
+  let i = TL.findIndex(s => t < s.end); if (i < 0) i = TL.length - 1;
+  const sc = TL[i], u = Math.max(0, t - sc.start);
+  const fn = SCENES[sc.id] || sceneIntro;
+  fn(u, sc.end - sc.start);
+  const rem = sc.end - t;
+  if (i < TL.length - 1 && rem < 0.26) {
+    const p = easeInOut((0.26 - rem) / 0.26);
+    const h = p * H;
+    c.save();
+    c.beginPath(); c.rect(0, H - h, W, h); c.clip();
+    c.translate(0, H - h);
+    const nx = TL[i + 1];
+    (SCENES[nx.id] || sceneIntro)(0.001, nx.end - nx.start);
+    c.restore();
+    c.fillStyle = 'rgba(243,201,105,.7)'; c.fillRect(0, H - h - 2, W, 3);
+  }
+  chrome();
+}
+
+/* ---------- RENDER & PRATINJAU ---------- */
+window.initRender = tl => { TL = tl; TOTAL = tl.length ? tl[tl.length - 1].end : 0; };
+window.setTime = time => drawAt(time);
+
+if (!location.search.includes('render=1')) {
+  btn.hidden = false; hint.hidden = false;
+  const frame = () => {
+    if (!playing) return;
+    const el = (performance.now() - started) / 1000;
+    if (el >= TOTAL + 0.4) {
+      playing = false; drawAt(TOTAL);
+      btn.textContent = 'Putar ulang'; btn.hidden = false; return;
+    }
+    drawAt(el);
+    raf = requestAnimationFrame(frame);
+  };
+  btn.onclick = () => {
+    if (playing) { playing = false; cancelAnimationFrame(raf); btn.textContent = 'Lanjutkan'; return; }
     if (!TL.length) return;
-    let index = TL.length - 1;
-    for (let i = 0; i < TL.length; i++) {
-      if (t < TL[i].end) { index = i; break; }
-    }
-    for (let i = 0; i < scenes.length; i++) {
-      const el = scenes[i];
-      if (i !== index) { el.style.display = 'none'; continue; }
-      el.style.display = 'flex';
-      const local = t - TL[i].start;
-      const left = TL[i].end - t;
-      el.style.opacity = Math.max(0, Math.min(1, left / 0.30));
-      el.querySelectorAll('[data-at]').forEach(function (node) {
-        const at = parseFloat(node.dataset.at || '0');
-        const dur = parseFloat(node.dataset.dur || '0.45');
-        const p = easeOut(Math.max(0, Math.min(1, (local - at) / dur)));
-        const y = (1 - p) * parseFloat(node.dataset.y || '44');
-        const s = 1 - (1 - p) * 0.05;
-        node.style.opacity = p;
-        node.style.transform = 'translateY(' + y.toFixed(2) + 'px) scale(' + s.toFixed(3) + ')';
-      });
-    }
-    const total = TL[TL.length - 1].end || 1;
-    const fill = document.getElementById('progressFill');
-    if (fill) fill.style.width = Math.max(0, Math.min(100, (t / total) * 100)) + '%';
-    const label = document.getElementById('stepLabel');
-    if (label) label.textContent = (index + 1) + ' / ' + TL.length;
-  }
-
-  function fitStage() {
-    const stage = document.getElementById('stage');
-    if (document.body.classList.contains('render')) { stage.style.transform = 'none'; return; }
-    const k = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
-    stage.style.transform = 'scale(' + k + ')';
-  }
-
-  (function () {
-    const params = new URLSearchParams(location.search);
-    if (params.get('render') === '1') {
-      document.body.classList.add('render');
-      return;
-    }
-    const count = document.querySelectorAll('.scene').length;
-    TL = Array.from({ length: count }, function (_, i) {
-      return { start: i * 3.2, end: (i + 1) * 3.2 };
-    });
-    window.addEventListener('resize', fitStage);
-    fitStage();
-    const started = performance.now();
-    function loop(now) {
-      const total = TL[TL.length - 1].end;
-      const t = ((now - started) / 1000) % total;
-      setTime(t);
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-  })();
+    if (t >= TOTAL - 0.05) { t = 0; }
+    started = performance.now() - t * 1000; playing = true; btn.hidden = true;
+    raf = requestAnimationFrame(frame);
+  };
+  fetch('scenes.json').then(r => r.json()).then(({ scenes }) => {
+    let cursor = 0;
+    const tl = scenes.map(s => { const start = cursor; cursor += s.seconds; return { id: s.id, start, end: cursor }; });
+    window.initRender(tl);
+    drawAt(0.9);
+  });
+}
 </script>
-</body>
 </html>

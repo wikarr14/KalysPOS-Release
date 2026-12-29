@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materi Promosi KalysPOS untuk lynk.id</title>
+<style>
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(promo/fonts/PlusJakartaSans-Regular.ttf) format('truetype'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(promo/fonts/PlusJakartaSans-SemiBold.ttf) format('truetype'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url(promo/fonts/PlusJakartaSans-Bold.ttf) format('truetype'); }
+  @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url(promo/fonts/PlusJakartaSans-ExtraBold.ttf) format('truetype'); }
+  :root {
+    --deep: #04150E;
+    --green: #123F2B;
+    --green2: #0C2E1F;
+    --leaf: #5E956B;
+    --mint: #A7E0BC;
+    --cream: #FFFDF2;
+    --gold: #F3C969;
+    --line: rgba(255, 253, 242, .14);
+    --card: rgba(255, 255, 255, .06);
+    --muted: rgba(255, 253, 242, .68);
+  }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html { background: var(--deep); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--cream);
+    font-family: 'Plus Jakarta Sans', 'DejaVu Sans', sans-serif;
+    background:
+      radial-gradient(900px 720px at 8% 0%, rgba(94, 149, 107, .36), transparent 62%),
+      radial-gradient(900px 800px at 96% 90%, rgba(243, 201, 105, .12), transparent 56%),
+      linear-gradient(158deg, #0B2E20 0%, #072117 48%, #04150E 100%);
+  }
+  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  header img { width: 54px; height: 54px; border-radius: 16px; border: 1.5px solid rgba(255, 255, 255, .25); object-fit: cover; flex: none; }
+  header .name { font-size: 24px; font-weight: 800; letter-spacing: -.4px; line-height: 1.1; }
+  header .sub { margin-top: 3px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .hero {
+    padding: 26px 24px;
+    border-radius: 26px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .hero .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(167, 224, 188, .34);
+    background: rgba(167, 224, 188, .1);
+    color: var(--mint);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+  }
+  h1 { margin: 14px 0 8px; font-size: clamp(28px, 5vw, 46px); line-height: 1.06; font-weight: 800; letter-spacing: -1.4px; }
+  h1 em { font-style: normal; color: var(--mint); }
+  .hero p { margin: 0; max-width: 720px; font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--line); background: rgba(255, 255, 255, .06); font-size: 13px; font-weight: 700; color: var(--cream); }
+  .pill.gold { background: var(--gold); border-color: var(--gold); color: #2A1F05; }
+  .pill.mint { color: var(--mint); border-color: rgba(167, 224, 188, .34); background: rgba(167, 224, 188, .12); }
+  .tips { display: flex; gap: 12px; padding: 16px 18px; border-radius: 20px; border: 1.5px solid rgba(243, 201, 105, .28); background: rgba(243, 201, 105, .08); margin-bottom: 26px; font-size: 14px; line-height: 1.5; font-weight: 600; color: rgba(255, 253, 242, .82); }
+  .tips b { color: var(--gold); font-weight: 800; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .card { display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: var(--card); border: 1.5px solid var(--line); }
+  .card .thumb { position: relative; background: #04150E; }
+  .card .thumb img { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; }
+  .card .num { position: absolute; top: 12px; left: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(4, 21, 14, .78); border: 1px solid rgba(255, 253, 242, .22); color: var(--cream); font-size: 12px; font-weight: 800; letter-spacing: .8px; }
+  .card .body { padding: 16px 16px 18px; display: flex; flex-direction: column; flex: 1; }
+  .card h2 { margin: 0 0 6px; font-size: 19px; line-height: 1.2; font-weight: 800; letter-spacing: -.3px; }
+  .card p { margin: 0 0 14px; font-size: 14px; line-height: 1.42; font-weight: 600; color: var(--muted); flex: 1; }
+  .card a.dl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 999px; background: var(--cream); color: var(--green2); font-size: 14px; font-weight: 800; text-decoration: none; }
+  .card a.dl:hover { background: var(--gold); }
+  footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; color: rgba(255, 253, 242, .52); }
+  footer b { color: rgba(255, 253, 242, .82); font-weight: 700; }
+  footer .lynk { color: var(--gold); font-weight: 700; }
+  @media (max-width: 520px) { .wrap { padding: 20px 14px 40px; } .hero { padding: 20px 18px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="promo/icon.png" alt="KalysPOS">
+    <div>
+      <div class="name">KalysPOS</div>
+      <div class="sub">Materi promosi untuk lynk.id</div>
+    </div>
+  </header>
+  <a class="dl" href="iklan/index.html">Putar iklan KalysPOS · 9:16</a>
+
+  <section class="hero">
+    <span class="kicker">9 gambar siap unggah</span>
+    <h1>Promosi KalysPOS yang <em>menjelaskan dan menjual.</em></h1>
+    <p>Semua gambar berukuran 1080 × 1080 px (1:1), format PNG, siap diunggah ke galeri produk lynk.id. Urutkan dari 01 sampai 09: gambar pertama menjadi sampul, gambar fitur menjelaskan keuntungan, dan gambar terakhir mengajak pembeli membeli.</p>
+    <div class="meta">
+      <span class="pill gold">1080 × 1080 px</span>
+      <span class="pill mint">PNG • di bawah 1 MB</span>
+      <span class="pill">Bahasa Indonesia</span>
+      <span class="pill">Tema hijau KalysPOS</span>
+    </div>
+  </section>
+
+  <div class="tips">
+    <span>💡</span>
+    <div><b>Tips pemakaian:</b> unggah berurutan 01–09. Pakai gambar 01 sebagai sampul produk, gambar 02–08 sebagai penjelasan fitur dan keuntungan di deskripsi, lalu gambar 09 sebagai penutup penawaran. Jangan menambahkan harga di gambar bila harga lisensi berubah-ubah — harga cukup ditulis di lynk.id.</div>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <div class="thumb"><img src="promo/01-cover.png" alt="Sampul promosi KalysPOS" loading="lazy"><span class="num">01 · SAMPUL</span></div>
+      <div class="body"><h2>Kasir, stok, laporan di satu aplikasi</h2><p>Sampul utama: menjelaskan KalysPOS sebagai aplikasi kasir Android untuk kafe &amp; toko yang tetap jalan tanpa internet, plus ajakan coba gratis 7 hari.</p><a class="dl" href="promo/01-cover.png" download>Unduh PNG</a></div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="promo/02-kasir.png" alt="Fitur kasir KalysPOS" loading="lazy"><span class="num">02 · KASIR</span></div>
+      <div class="body"><h2>Transaksi cepat, struk langsung cetak</h2><p>Menjelaskan keunggulan kasir: scan barcode, favorit &amp; ulangi pesanan, bayar gabungan, struk thermal, tiket dapur, dan struk via WhatsApp.</p><a class="dl" href="promo/02-kasir.png" download>Unduh PNG</a></div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="promo/03-stok-hpp.png" alt="Fitur stok dan HPP otomatis" loading="lazy"><span class="num">03 · STOK &amp; HPP</span></div>
+      <div class="body"><h2>Resep, stok, dan HPP otomatis</h2><p>Menunjukkan perhitungan HPP dari resep, stok bahan yang turun otomatis, peringatan bahan menipis, FEFO, waste, dan daftar belanja.</p><a class="dl" href="promo/03-stok-hpp.png" download>Unduh PNG</a></div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="promo/04-laporan.png" alt="Fitur laporan laba bersih" loading="lazy"><span class="num">04 · LAPORAN</span></div>
+      <div class="body"><h2>Laba bersih akurat, ekspor Excel &amp; PDF</h2><p>Menjelaskan laporan omzet, laba bersih setelah biaya operasional, margin, grafik, perbandingan periode, dan ringkasan harian otomatis.</p><a class="dl" href="promo/04-laporan.png" download>Unduh PNG</a></div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="promo/05-sinkron-cloud.png" alt="Fitur sinkron multi HP" loading="lazy"><span class="num">05 · SINKRON</span></div>
+      <div class="body"><h2>Satu toko, beberapa HP, tetap sinkron</h2><p>Menjelaskan sinkron cloud lewat Google Sheet milik toko sendiri, QR penautan perangkat, sinkron Wi-Fi lokal, dan antrean saat offline.</p><a class="dl" href="promo/05-sinkron-cloud.png" download>Unduh PNG</a></div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="promo/06-owner-aman.png" alt="Fitur owner dan keamanan" loading="lazy"><span class="num">06 · OWNER &amp; AMAN</span></div>
+      <div class="body"><h2>Owner tetap pegang kendali</h2><p>Menjelaskan mode owner tanpa buka shift, PIN owner, kunci otomatis, log audit diskon/void/kas keluar, dan cadangan luar HP.</p><a class="dl" href="promo/06-owner-aman.png" download>Unduh PNG</a></div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="promo/07-modul-lengkap.png" alt="Modul manajemen usaha lengkap" loading="lazy"><span class="num">07 · MODUL LENGKAP</span></div>
+      <div class="body"><h2>Bukan cuma kasir</h2><p>Menunjukkan modul pelanggan &amp; poin, pemasok &amp; pembelian, karyawan &amp; shift, cabang, kas &amp; biaya, serta Asisten AI Kalys yang jalan offline.</p><a class="dl" href="promo/07-modul-lengkap.png" download>Unduh PNG</a></div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="promo/08-kenapa-kalyspos.png" alt="Kenapa memilih KalysPOS" loading="lazy"><span class="num">08 · KENAPA KALYSPOS</span></div>
+      <div class="body"><h2>Dibangun untuk jualan nyata</h2><p>Menjawab keberatan pembeli: offline dulu, data milik toko, lisensi fleksibel, update tanpa kehilangan data, dan cocok untuk berbagai usaha.</p><a class="dl" href="promo/08-kenapa-kalyspos.png" download>Unduh PNG</a></div>
+    </article>
+    <article class="card">
+      <div class="thumb"><img src="promo/09-penawaran-lynkid.png" alt="Penawaran KalysPOS di lynk.id" loading="lazy"><span class="num">09 · PENUTUP</span></div>
+      <div class="body"><h2>Beli di lynk.id</h2><p>Penutup penawaran: coba gratis 7 hari, APK Android, lisensi 1/6/12/24 bulan atau seumur hidup, satu lisensi untuk beberapa HP toko.</p><a class="dl" href="promo/09-penawaran-lynkid.png" download>Unduh PNG</a></div>
+    </article>
+  </div>
+
+  <footer>
+    <span><b>KalysPOS</b> — Mudah, Cepat, Terarah</span>
+    <span class="lynk">Tersedia di lynk.id</span>
+  </footer>
+</div>
+</body>
+</html>
