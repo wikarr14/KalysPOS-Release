@@ -18,7 +18,9 @@ Pembeli tidak perlu menulis kode, menempel `Code.gs`, mengubah manifest, membuat
 
 - `Code.gs` — backend Google Apps Script untuk template.
 - `appsscript.json` — konfigurasi Web App dan izin yang diperlukan.
-- `PANDUAN-PEMBELI.md` — panduan pemasangan tanpa coding.
+- `PANDUAN-PEMBELI.md` — panduan pemasangan tanpa coding (sumber teks).
+- `Panduan-Pembeli-KalysPOS.pdf` — panduan pembeli versi PDF, dipakai sebagai
+  tautan panduan di email lisensi pembeli.
 
 File di folder ini adalah sumber template untuk pemelihara produk. Pembeli sebaiknya memakai salinan Sheet resmi yang sudah disiapkan, bukan mengedit file sumber atau menyalin kode secara manual.
 
