@@ -16,6 +16,8 @@
  */
 
 var APP_NAME = 'KalysPOS';
+/** Kosongkan untuk script yang menempel pada Sheet; isi ID Sheet bila script berdiri sendiri. */
+var SPREADSHEET_ID = '';
 var ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var LINK_SHEET_TEMPLATE =
   'https://docs.google.com/spreadsheets/d/1a6rN42kRQ55FANUnmt5pz1HYyzMdV-ECwMDTrjUKUTE/copy';
@@ -72,7 +74,7 @@ function onOpen() {
 // ------------------------------------------------------------- setup & menu
 
 function setupSheet() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ssAktif_();
   ensureSetup_(ss);
   SpreadsheetApp.getUi().alert(
     'Sheet KalysPOS siap.\n\n' +
@@ -107,7 +109,7 @@ function petunjukPenggunaan() {
 }
 
 function tampilkanUrl() {
-  ensureSetup_(SpreadsheetApp.getActiveSpreadsheet());
+  ensureSetup_(ssAktif_());
   var cfg = getConfig_();
   var url = '';
   try {
@@ -129,7 +131,7 @@ function tampilkanUrl() {
 }
 
 function resetEmailTemplate() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ssAktif_();
   ensureSetup_(ss);
   ss.getSheetByName('Template').getRange(2, 1).setValue(DEFAULT_EMAIL_TEMPLATE);
   SpreadsheetApp.getUi().alert(
@@ -140,7 +142,7 @@ function resetEmailTemplate() {
 
 function kirimLisensiManual() {
   var ui = SpreadsheetApp.getUi();
-  ensureSetup_(SpreadsheetApp.getActiveSpreadsheet());
+  ensureSetup_(ssAktif_());
   var emailResp = ui.prompt('Kirim Lisensi Manual', 'Email pembeli:', ui.ButtonSet.OK_CANCEL);
   if (emailResp.getSelectedButton() !== ui.Button.OK) return;
   var email = normalizeEmail_(emailResp.getResponseText());
@@ -200,7 +202,7 @@ function doGet() {
 
 function doPost(e) {
   try {
-    ensureSetup_(SpreadsheetApp.getActiveSpreadsheet());
+    ensureSetup_(ssAktif_());
     var cfg = getConfig_();
     var params = (e && e.parameter) || {};
     var body = {};
@@ -274,7 +276,7 @@ function klaimInternal_(name, email, code, options) {
   if (!codeText) {
     return { ok: false, error: 'Kode pesanan wajib diisi (lihat email pembelian Lynk.id).' };
   }
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ssAktif_();
   ensureSetup_(ss);
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) {
@@ -485,7 +487,7 @@ function isTautanLama_(value, ids) {
 }
 
 function getConfig_() {
-  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Pengaturan');
+  var sh = ssAktif_().getSheetByName('Pengaturan');
   var cfg = {};
   for (var key in CONFIG_DEFAULTS) cfg[key] = CONFIG_DEFAULTS[key];
   if (sh && sh.getLastRow() > 1) {
@@ -585,7 +587,7 @@ function normalizeEmail_(value) {
 function nowText_() {
   var zone = 'Asia/Jakarta';
   try {
-    zone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || zone;
+    zone = ssAktif_().getSpreadsheetTimeZone() || zone;
   } catch (ignored) {}
   return Utilities.formatDate(new Date(), zone, 'dd/MM/yyyy HH:mm');
 }
@@ -595,8 +597,23 @@ function json_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+/** Sheet tujuan: container-bound, atau Sheet dari SPREADSHEET_ID / Script Property SPREADSHEET_ID. */
+function ssAktif_() {
+  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
+  try {
+    var aktif = SpreadsheetApp.getActiveSpreadsheet();
+    if (aktif) return aktif;
+  } catch (ignored) {}
+  var id = '';
+  try {
+    id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID') || '';
+  } catch (ignored2) {}
+  if (id) return SpreadsheetApp.openById(id);
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function findOrderByCodeEmail_(code, email) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ssAktif_();
   if (!ss.getSheetByName('Pesanan')) return null;
   var sh = ss.getSheetByName('Pesanan');
   if (sh.getLastRow() <= 1) return null;
@@ -623,7 +640,7 @@ function updateOrderSend_(sheet, rowIndex, sent) {
 
 function resendEmail_(email) {
   if (!email) return { ok: false, error: 'Email kosong.' };
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ssAktif_();
   ensureSetup_(ss);
   var sh = ss.getSheetByName('Pesanan');
   if (sh.getLastRow() <= 1) return { ok: false, error: 'Belum ada pesanan.' };
@@ -734,7 +751,7 @@ function sendLicenseEmail_(name, email, serial, months, orderCode) {
 }
 
 function getEmailTemplate_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ssAktif_();
   var sh = ss.getSheetByName('Template');
   if (sh && sh.getLastRow() >= 2) {
     var text = String(sh.getRange(2, 1).getValue() || '');
