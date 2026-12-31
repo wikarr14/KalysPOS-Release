@@ -215,6 +215,7 @@ var cartKey="kt_cart_"+ROOM+"_"+MEJA;
 function rp(v){return "Rp "+(Number(v)||0).toLocaleString("id-ID");}
 function el(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function mejaLabel(v){var t=String(v==null?"":v).trim();if(!t)return "Meja";return /^meja/i.test(t)?t:"Meja "+t;}
 function initial(name){var t=String(name||"?").replace(/[^A-Za-z0-9]/g,"");return (t.charAt(0)||"?").toUpperCase();}
 function pal(name){var t=String(name||"");var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%997;return "p"+(Math.abs(h)%5);}
 function jsonp(params){
@@ -249,7 +250,7 @@ function groups(prod){
 }
 function renderHeader(){
   var nm=(S.toko&&S.toko.storeName)||"KalysPOS";
-  el("tableBadge").textContent=MEJA?("Meja "+MEJA):"Tanpa meja";
+  el("tableBadge").textContent=MEJA?mejaLabel(MEJA):"Tanpa meja";
   el("storeName").textContent=(S.toko&&S.toko.storeName)||"KalysPOS";
   el("storeAvatar").textContent=initial(nm);
   el("brandTop").textContent=nm;
@@ -323,7 +324,7 @@ function renderPicker(){
   var gs=groups(pk.prod);
   var html='<div class="sheet"><div class="sheet-inner"><div class="grab"></div>'+
     '<div class="sheet-head"><div class="mini-thumb '+pal(pk.prod.category||pk.prod.name)+'">'+esc(initial(pk.prod.name))+'</div>'+
-    '<div><h2>'+esc(pk.prod.name)+'</h2><p class="sheet-sub">'+rp(pk.prod.price)+' • Meja '+esc(MEJA)+'</p></div></div>';
+    '<div><h2>'+esc(pk.prod.name)+'</h2><p class="sheet-sub">'+rp(pk.prod.price)+' • '+esc(mejaLabel(MEJA))+'</p></div></div>';
   gs.forEach(function(g,gi){
     html+='<div class="grp">'+esc(g.label)+'</div><div class="opts">'+g.items.map(function(it){
       var on=pk.choice[gi]===it;
@@ -362,7 +363,7 @@ function openCart(){
       '<div class="cprice">'+rp(it.price)+'</div></div>'+
       '<span class="qty"><button type="button" data-dec="'+i+'">−</button><span>'+it.qty+'</span><button type="button" data-inc="'+i+'">+</button></span></div>';
   }).join("");
-  el("overlay").innerHTML='<div class="sheet"><div class="sheet-inner"><div class="grab"></div><h2 style="margin:0;font-size:17px;font-weight:800;color:#062a1c">Keranjang</h2><p class="sheet-sub">Meja '+esc(MEJA)+'</p>'+rows+
+  el("overlay").innerHTML='<div class="sheet"><div class="sheet-inner"><div class="grab"></div><h2 style="margin:0;font-size:17px;font-weight:800;color:#062a1c">Keranjang</h2><p class="sheet-sub">'+esc(mejaLabel(MEJA))+'</p>'+rows+
     '<div class="total"><span>Total</span><span>'+rp(total())+'</span></div>'+
     '<button type="button" class="btn primary" id="toCheckout">Lanjut ke pembayaran</button><button type="button" class="btn ghost" id="closeSheet">Tambah menu lagi</button></div></div>';
   bindSheetOverlay();
@@ -375,7 +376,7 @@ function openCheckout(){
   var qrisOk=!!(S.toko.qrPayUrl&&S.toko.qrPayUrl.indexOf("http")===0);
   if(!qrisOk&&S.method==="qris")S.method="kasir";
   if(!qrisOk)S.method="kasir";
-  el("overlay").innerHTML='<div class="sheet"><div class="sheet-inner"><div class="grab"></div><h2 style="margin:0;font-size:17px;font-weight:800;color:#062a1c">Konfirmasi pesanan</h2><p class="sheet-sub">Total '+rp(total())+' • Meja '+esc(MEJA)+'</p>'+
+  el("overlay").innerHTML='<div class="sheet"><div class="sheet-inner"><div class="grab"></div><h2 style="margin:0;font-size:17px;font-weight:800;color:#062a1c">Konfirmasi pesanan</h2><p class="sheet-sub">Total '+rp(total())+' • '+esc(mejaLabel(MEJA))+'</p>'+
     '<div class="grp">Nama (opsional)</div><input class="tx" id="custName" placeholder="Nama pemesan">'+
     '<div class="grp">Cara bayar</div><div class="pay">'+
     '<button type="button" id="payKasir" class="'+(S.method==="kasir"?"on":"")+'">Bayar di Kasir<small>Pesan dulu, bayar di kasir</small></button>'+
@@ -403,7 +404,7 @@ function renderStatus(){
   renderHeader();el("bar").style.display="none";
   var o=S.order;if(!o)return;
   var st=o.status;
-  var head='<div class="msg"><div class="check">'+checkSvg()+'</div><span class="pill">PESANAN TERKIRIM</span><div class="code">'+esc(o.id)+'</div><p>Meja '+esc(MEJA)+' • Total '+rp(o.total)+'</p>';
+  var head='<div class="msg"><div class="check">'+checkSvg()+'</div><span class="pill">PESANAN TERKIRIM</span><div class="code">'+esc(o.id)+'</div><p>'+esc(mejaLabel(MEJA))+' • Total '+rp(o.total)+'</p>';
   if(st==="dibatalkan"){
     view(head+'<h1>Pesanan dibatalkan</h1><p>Silakan pesan ulang atau tanyakan ke kasir.</p>'+
       '<button type="button" class="btn primary" id="againBtn">Pesan lagi</button></div>');
@@ -468,7 +469,7 @@ function boot(){
     el("tableBadge").textContent="Meja";
     return;
   }
-  el("tableBadge").textContent="Meja "+MEJA;
+  el("tableBadge").textContent=mejaLabel(MEJA);
   loadCart();
   jsonp({page:"menu",toko:ROOM}).then(function(res){
     if(!res||!res.ok){throw new Error((res&&res.error)||"Menu tidak bisa dimuat");}
