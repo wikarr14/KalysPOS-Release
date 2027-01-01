@@ -8,7 +8,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,9 +18,18 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg
-          pip install edge-tts==7.4.3 playwright
+          pip install playwright faster-whisper==1.1.0
           python -m playwright install --with-deps chromium
-      - name: Rekam narasi, campur musik, render animasi
+      - name: Cache model Whisper
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-id-v1
+      - name: Periksa skrip Python
+        run: python -m py_compile iklan/voice.py iklan/audio.py iklan/render.py iklan/check.py
+      - name: Uji cepat animasi
+        run: python iklan/check.py
+      - name: Sejajarkan voice-over, campur musik, render animasi
         run: |
           python iklan/voice.py
           python iklan/audio.py
@@ -31,11 +40,11 @@ jobs:
             -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.1 \
             -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
             -c:a aac -b:a 256k -ar 48000 -ac 2 \
-            -movflags +faststart -shortest iklan_build/kalyspos-iklan.mp4
-          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 iklan_build/kalyspos-iklan.mp4
+            -movflags +faststart -shortest iklan_build/kalyspos-flashsale.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 iklan_build/kalyspos-flashsale.mp4
       - name: Terbitkan ke Rilis
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view iklan >/dev/null 2>&1 || gh release create iklan --title 'Iklan KalysPOS' --notes 'KalysPOS • 1080 × 1920 • Bahasa Indonesia'
-          gh release upload iklan iklan_build/kalyspos-iklan.mp4 iklan_build/mix.wav --clobber
+          gh release upload iklan iklan_build/kalyspos-flashsale.mp4 iklan_build/mix.wav --clobber

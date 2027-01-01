@@ -2,7 +2,7 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KalysPOS — Iklan 9:16</title>
+<title>KalysPOS — Iklan Flash Sale 9:16</title>
 <style>
   @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 600; src: url('../promo/fonts/PlusJakartaSans-SemiBold.ttf') format('truetype'); }
   @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 700; src: url('../promo/fonts/PlusJakartaSans-Bold.ttf') format('truetype'); }
@@ -24,7 +24,7 @@
 </div>
 <canvas width="1080" height="1920" aria-label="Iklan KalysPOS 9:16"></canvas>
 <button hidden>Putar iklan</button>
-<div class="hint" hidden>Pratinjau animasi tanpa suara — narasi dan musik ada di MP4 hasil render</div>
+<div class="hint" hidden>Pratinjau animasi tanpa suara — narasi voice-over dan musik ada di MP4 hasil render</div>
 <script>
 const W = 540, H = 960;
 const cv = document.querySelector('canvas'), c = cv.getContext('2d');
@@ -49,9 +49,33 @@ function txt(s, x, y, size, color, o = {}) {
   c.fillStyle = color;
   c.textAlign = o.align || 'center';
   c.textBaseline = o.base || 'alphabetic';
-  c.font = (o.weight || 800) + ' ' + size + 'px ' + (o.serif ? 'Georgia, serif' : FONT);
+  c.font = (o.weight || 800) + ' ' + size + 'px ' + FONT;
   if (o.spacing !== undefined) { try { c.letterSpacing = o.spacing + 'px'; } catch (e) {} }
   c.fillText(s, x, y);
+  c.restore();
+}
+function txtFit(s, x, y, size, maxW, color, o = {}) {
+  c.save();
+  c.font = (o.weight || 800) + ' ' + size + 'px ' + FONT;
+  let sz = size;
+  while (sz > 12 && c.measureText(s).width > maxW) {
+    sz -= 1;
+    c.font = (o.weight || 800) + ' ' + sz + 'px ' + FONT;
+  }
+  c.restore();
+  txt(s, x, y, sz, color, o);
+}
+function kicker(text, y, col, alpha) {
+  if (alpha !== undefined && alpha <= 0) return;
+  c.save();
+  c.globalAlpha *= (alpha === undefined ? 1 : alpha);
+  c.font = '800 15px ' + FONT;
+  let w = 160;
+  try { w = Math.max(160, c.measureText(text).width + 76); } catch (e) {}
+  fillRR(270 - w / 2, y - 20, w, 40, 20, 'rgba(243,201,105,.12)');
+  c.strokeStyle = 'rgba(243,201,105,.45)'; c.lineWidth = 1.5;
+  rr(270 - w / 2, y - 20, w, 40, 20); c.stroke();
+  txt(text, 270, y + 6, 15, col || GOLD, { weight: 800, spacing: 2 });
   c.restore();
 }
 function warmGlow(x, y, r, a) {
@@ -101,362 +125,916 @@ function drawCheck(cx, cy, r, bg, fg) {
   c.strokeStyle = fg; c.lineWidth = r * 0.22; c.lineCap = 'round'; c.lineJoin = 'round';
   c.beginPath(); c.moveTo(cx - r * .42, cy + r * .02); c.lineTo(cx - r * .1, cy + r * .34); c.lineTo(cx + r * .45, cy - r * .32); c.stroke();
 }
+function rays(cx, cy, r1, r2, n, rot, col, a) {
+  c.save(); c.translate(cx, cy); c.rotate(rot); c.fillStyle = col; c.globalAlpha *= a;
+  const half = Math.PI / n * 0.30;
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * Math.PI * 2;
+    c.beginPath();
+    c.moveTo(Math.cos(ang - half) * r1, Math.sin(ang - half) * r1);
+    c.lineTo(Math.cos(ang - half * 1.7) * r2, Math.sin(ang - half * 1.7) * r2);
+    c.lineTo(Math.cos(ang + half * 1.7) * r2, Math.sin(ang + half * 1.7) * r2);
+    c.lineTo(Math.cos(ang + half) * r1, Math.sin(ang + half) * r1);
+    c.closePath(); c.fill();
+  }
+  c.restore();
+}
+function spark(x, y, s, col, a) {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha *= a; c.fillStyle = col;
+  c.beginPath();
+  c.moveTo(x, y - s); c.quadraticCurveTo(x + s * .2, y - s * .2, x + s, y);
+  c.quadraticCurveTo(x + s * .2, y + s * .2, x, y + s);
+  c.quadraticCurveTo(x - s * .2, y + s * .2, x - s, y);
+  c.quadraticCurveTo(x - s * .2, y - s * .2, x, y - s);
+  c.fill(); c.restore();
+}
+function bolt(x, y, s, col) {
+  c.save(); c.translate(x, y); c.fillStyle = col;
+  c.beginPath();
+  c.moveTo(s * .12, -s * .9); c.lineTo(-s * .42, s * .12); c.lineTo(-s * .04, s * .12);
+  c.lineTo(-s * .14, s * .9); c.lineTo(s * .42, -s * .12); c.lineTo(s * .04, -s * .12);
+  c.closePath(); c.fill(); c.restore();
+}
+function icoReceipt(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeRect(x - s * .30, y - s * .40, s * .60, s * .80);
+  for (let i = 0; i < 3; i++) {
+    c.beginPath(); c.moveTo(x - s * .15, y - s * .16 + i * s * .17); c.lineTo(x + s * .15, y - s * .16 + i * s * .17); c.stroke();
+  }
+  c.restore();
+}
+function icoBox(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(x, y - s * .40); c.lineTo(x + s * .36, y - s * .20); c.lineTo(x + s * .36, y + s * .22);
+  c.lineTo(x, y + s * .42); c.lineTo(x - s * .36, y + s * .22); c.lineTo(x - s * .36, y - s * .20);
+  c.closePath(); c.stroke();
+  c.beginPath();
+  c.moveTo(x - s * .36, y - s * .20); c.lineTo(x, y); c.lineTo(x + s * .36, y - s * .20);
+  c.moveTo(x, y); c.lineTo(x, y + s * .42);
+  c.stroke();
+  c.restore();
+}
+function icoTag(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(x - s * .38, y - s * .28); c.lineTo(x + s * .10, y - s * .28);
+  c.lineTo(x + s * .38, y); c.lineTo(x + s * .10, y + s * .28); c.lineTo(x - s * .38, y + s * .28);
+  c.closePath(); c.stroke();
+  c.beginPath(); c.arc(x - s * .16, y, s * .07, 0, 7); c.fill();
+  c.restore();
+}
+function icoChart(x, y, s, col) {
+  c.save();
+  c.fillStyle = col;
+  const hs = [s * .22, s * .42, s * .64];
+  for (let i = 0; i < 3; i++) c.fillRect(x - s * .30 + i * s * .22, y + s * .32 - hs[i], s * .14, hs[i]);
+  c.strokeStyle = col; c.lineWidth = Math.max(2, s * .07); c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x - s * .42, y + s * .34); c.lineTo(x + s * .42, y + s * .34); c.stroke();
+  c.restore();
+}
+function icoCup(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(x - s * .28, y - s * .16); c.lineTo(x - s * .22, y + s * .20);
+  c.lineTo(x + s * .14, y + s * .20); c.lineTo(x + s * .20, y - s * .16);
+  c.stroke();
+  c.beginPath(); c.arc(x + s * .24, y + s * .02, s * .14, -Math.PI / 2, Math.PI / 2); c.stroke();
+  c.beginPath(); c.moveTo(x - s * .34, y - s * .26); c.lineTo(x + s * .26, y - s * .26); c.stroke();
+  c.restore();
+}
+function icoMug(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeRect(x - s * .32, y - s * .26, s * .50, s * .52);
+  c.beginPath(); c.arc(x + s * .20, y, s * .15, -Math.PI / 2, Math.PI / 2); c.stroke();
+  c.beginPath(); c.moveTo(x - s * .40, y - s * .34); c.lineTo(x + s * .10, y - s * .34); c.stroke();
+  c.restore();
+}
+function icoFork(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(x - s * .30, y - s * .34); c.lineTo(x - s * .30, y - s * .08);
+  c.lineTo(x - s * .08, y - s * .08); c.lineTo(x - s * .08, y - s * .34);
+  c.moveTo(x - s * .19, y - s * .08); c.lineTo(x - s * .19, y + s * .36);
+  c.moveTo(x + s * .20, y - s * .34); c.quadraticCurveTo(x + s * .34, y - s * .18, x + s * .20, y);
+  c.lineTo(x + s * .20, y + s * .36);
+  c.stroke();
+  c.restore();
+}
+function icoShop(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(x - s * .36, y - s * .10); c.lineTo(x - s * .26, y - s * .34);
+  c.lineTo(x + s * .26, y - s * .34); c.lineTo(x + s * .36, y - s * .10);
+  c.closePath(); c.stroke();
+  c.strokeRect(x - s * .32, y - s * .10, s * .64, s * .44);
+  c.beginPath();
+  c.moveTo(x - s * .10, y + s * .34); c.lineTo(x - s * .10, y + s * .10);
+  c.lineTo(x + s * .10, y + s * .10); c.lineTo(x + s * .10, y + s * .34);
+  c.stroke();
+  c.restore();
+}
+function icoChat(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  rr(x - s * .38, y - s * .32, s * .76, s * .52, s * .14); c.stroke();
+  c.beginPath();
+  c.moveTo(x - s * .14, y + s * .20); c.lineTo(x - s * .22, y + s * .38); c.lineTo(x + s * .04, y + s * .20);
+  c.stroke();
+  c.restore();
+}
+function icoHourglass(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .09); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(x - s * .26, y - s * .38); c.lineTo(x + s * .26, y - s * .38);
+  c.lineTo(x - s * .26, y + s * .38); c.lineTo(x + s * .26, y + s * .38);
+  c.closePath(); c.stroke();
+  c.restore();
+}
+function icoGift(x, y, s, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = Math.max(2, s * .08); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeRect(x - s * .32, y - s * .14, s * .64, s * .46);
+  c.strokeRect(x - s * .40, y - s * .30, s * .80, s * .16);
+  c.beginPath(); c.moveTo(x, y - s * .30); c.lineTo(x, y + s * .32); c.stroke();
+  c.beginPath(); c.arc(x - s * .15, y - s * .42, s * .14, 0.5, Math.PI * 1.6); c.stroke();
+  c.beginPath(); c.arc(x + s * .15, y - s * .42, s * .14, Math.PI * 1.4, Math.PI * 0.5); c.stroke();
+  c.restore();
+}
+function icoWifi(x, y, s, col, off) {
+  c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = Math.max(3, s * .09); c.lineCap = 'round';
+  c.beginPath(); c.arc(x, y + s * .30, s * .10, 0, 7); c.fill();
+  for (let r = 1; r <= 3; r++) {
+    c.beginPath(); c.arc(x, y + s * .32, s * .15 * (r + 1), -Math.PI * 0.78, -Math.PI * 0.22); c.stroke();
+  }
+  if (off) {
+    c.strokeStyle = RED; c.lineWidth = Math.max(5, s * .11);
+    c.beginPath(); c.moveTo(x - s * .52, y - s * .34); c.lineTo(x + s * .52, y + s * .52); c.stroke();
+  }
+  c.restore();
+}
+function inFinder(i, j, n) {
+  return (i < 7 && j < 7) || (i >= n - 7 && j < 7) || (i < 7 && j >= n - 7);
+}
+function drawQR(x, y, s, n, dark, light) {
+  const u = s / n;
+  c.save();
+  c.fillStyle = light; rr(x - 6, y - 6, s + 12, s + 12, 12); c.fill();
+  c.fillStyle = dark;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (inFinder(i, j, n)) continue;
+      const h = (i * 7 + j * 13 + ((i * j) % 5) * 3) % 9;
+      if (h < 4) c.fillRect(x + i * u, y + j * u, u * .96, u * .96);
+    }
+  }
+  const find = (fx, fy) => {
+    c.fillStyle = dark; c.fillRect(x + fx * u, y + fy * u, 7 * u, 7 * u);
+    c.fillStyle = light; c.fillRect(x + (fx + 1) * u, y + (fy + 1) * u, 5 * u, 5 * u);
+    c.fillStyle = dark; c.fillRect(x + (fx + 2) * u, y + (fy + 2) * u, 3 * u, 3 * u);
+  };
+  find(0, 0); find(n - 7, 0); find(0, n - 7);
+  c.restore();
+}
 
 /* ---------- ADEGAN ---------- */
 function sceneHook(u, d) {
   c.fillStyle = '#041a14'; c.fillRect(0, 0, W, H);
   photo(img('cafe'), 1.08 + 0.03 * (u / d), -10, -20, 0.85, 1);
-  const lp = fadeIn(u, 0, 0.25);
-  c.save(); c.globalAlpha *= lp;
-  fillRR(160, 76, 220, 36, 18, 'rgba(255,154,122,.16)');
-  c.strokeStyle = 'rgba(255,154,122,.6)'; c.lineWidth = 1.5; rr(160, 76, 220, 36, 18); c.stroke();
-  txt('KELUHAN OWNER', 270, 100, 16, RED, { spacing: 2.5 });
+  kicker('KELOLA USAHA', 172, GOLD, fadeIn(u, 0, 0.35));
+  const p1 = fadeIn(u, 0.12, 0.5);
+  c.save(); c.globalAlpha *= p1; c.translate(0, (1 - p1) * 26);
+  txtFit('Mengelola usaha…', 270, 452, 40, 440, CREAM, { weight: 700 });
   c.restore();
+  const at = clamp(0.42 * d, 1.0, 3.2);
+  if (u > at) {
+    const p2 = fadeIn(u, at, at + 0.42);
+    c.save(); c.globalAlpha *= p2; c.translate(0, (1 - p2) * 26);
+    txtFit('seharusnya tidak', 270, 536, 38, 440, SOFT, { weight: 600 });
+    txtFit('serumit itu.', 270, 626, 72, 460, GOLD, { weight: 800, spacing: -2 });
+    c.restore();
+  }
+  vignette();
+}
+
+function sceneBayangkan(u, d) {
+  baseBg();
+  photo(img('phone'), 1.1 + 0.03 * (u / d), 10, 20, 0.32, 1);
+  warmGlow(270, 320, 360, 0.22);
+  kicker('BAYANGKAN', 150, GOLD, fadeIn(u, 0, 0.3));
   const rows = [
-    { t: 0.05, a: 'Stok selalu', b: 'SELISIH' },
-    { t: 1.45, a: 'Laba cuma', b: 'DIKIRA-KIRA' },
-    { t: 2.95, a: 'Kasir harus', b: 'ONLINE' }
+    ['Transaksi', icoReceipt],
+    ['Stok bahan baku', icoBox],
+    ['Harga modal', icoTag],
+    ['Keuntungan usaha', icoChart]
   ];
-  rows.forEach((r, i) => {
-    const p = rng(u, r.t, r.t + 0.42);
+  const t0 = 0.10 * d, step = 0.17 * d;
+  rows.forEach((it, i) => {
+    const at = t0 + i * step;
+    const p = fadeIn(u, at, at + 0.4);
     if (p <= 0) return;
-    const e = easeOut(p);
-    const active = u >= r.t && (i === rows.length - 1 || u < rows[i + 1].t + 0.05);
-    const y = 250 + i * 150;
-    c.save();
-    c.globalAlpha *= e * (active ? 1 : 0.4);
-    c.translate(0, (1 - e) * 34);
-    txt(r.a, 270, y + 18, 26, MINT, { weight: 700, spacing: 1 });
-    txt(r.b, 270, y + 86, i === 1 ? 56 : 70, active ? CREAM : SOFT, { weight: 800, spacing: -1 });
-    if (i === 0) {
-      const ul = easeInOut(rng(u, r.t + 0.45, r.t + 0.85));
-      c.strokeStyle = RED; c.lineWidth = 5; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(112, y + 102); c.lineTo(112 + 316 * ul, y + 102); c.stroke();
-    }
+    const y = 216 + i * 104;
+    c.save(); c.globalAlpha *= p; c.translate((1 - p) * 40, 0);
+    fillRR(55, y, 430, 86, 24, 'rgba(8,45,35,.86)');
+    c.strokeStyle = 'rgba(167,224,188,.3)'; c.lineWidth = 1.5; rr(55, y, 430, 86, 24); c.stroke();
+    fillRR(72, y + 19, 48, 48, 16, 'rgba(167,224,188,.14)');
+    it[1](96, y + 43, 30, MINT);
+    txt(it[0], 138, y + 50, 22, CREAM, { weight: 700, align: 'left' });
+    drawCheck(444, y + 43, 15, MINT, '#041a14');
     c.restore();
   });
   vignette();
 }
 
-function sceneTwist(u, d) {
-  c.fillStyle = '#041a14'; c.fillRect(0, 0, W, H);
-  photo(img('phone'), 1.1 + 0.04 * (u / d), 20, 40, 0.78, 1);
-  const p1 = fadeIn(u, 0.05, 0.45);
-  c.save(); c.globalAlpha *= p1; c.translate(0, (1 - p1) * 22);
-  txt('Kalau itu yang bikin pusing,', 270, 306, 28, SOFT, { weight: 600 });
+function sceneSatuAplikasi(u, d) {
+  baseBg(); warmGlow(270, 340, 360, 0.3);
+  const p = back(rng(u, 0.02, 0.42));
+  c.save(); c.globalAlpha *= clamp(rng(u, 0.02, 0.2));
+  const sc = 0.86 + 0.14 * p;
+  c.translate(270, 420); c.scale(sc, sc); c.translate(-270, -420);
+  drawPhone(160, 180, 220, 420, 30);
+  txt('Hari ini', 182, 240, 15, SOFT, { weight: 700, align: 'left' });
+  txt('Rp1.284.000', 182, 274, 25, GOLD, { weight: 800, align: 'left' });
+  const bars = [0.35, 0.52, 0.44, 0.7, 0.86];
+  bars.forEach((b, i) => {
+    const bh = 84 * b * easeOut(rng(u, 0.08 + i * 0.05, 0.48 + i * 0.05));
+    fillRR(184 + i * 36, 398 - bh, 22, Math.max(6, bh), 6, i === bars.length - 1 ? GOLD : 'rgba(167,224,188,.55)');
+  });
+  c.strokeStyle = 'rgba(255,248,230,.18)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(182, 400); c.lineTo(362, 400); c.stroke();
+  fillRR(180, 424, 182, 40, 14, 'rgba(167,224,188,.15)');
+  txt('Transaksi', 190, 450, 12, MINT, { weight: 700, align: 'left' });
+  txt('Stok', 262, 450, 12, MINT, { weight: 700, align: 'left' });
+  txt('Laba', 310, 450, 12, MINT, { weight: 700, align: 'left' });
+  fillRR(306, 214, 42, 42, 12, 'rgba(255,248,230,.1)');
+  c.save(); rr(306, 214, 42, 42, 12); c.clip(); c.drawImage(img('logo'), 306, 214, 42, 42); c.restore();
   c.restore();
-  if (u > 1.85) {
-    const p2 = back(rng(u, 1.85, 2.3));
-    c.save();
-    c.globalAlpha *= clamp(rng(u, 1.85, 2.12));
-    c.translate(270, 468); c.scale(0.9 + 0.1 * p2, 0.9 + 0.1 * p2);
-    txt('KASIRNYA', 0, 0, 84, CREAM, { weight: 800, spacing: -2 });
-    txt('BELUM BENAR.', 0, 82, 68, GOLD, { weight: 800, spacing: -2 });
-    c.restore();
-  }
+  txtFit('Satu aplikasi.', 270, 668, 52, 440, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.16, 0.5) });
+  txt('Transaksi • Stok • Modal • Untung', 270, 708, 17, MINT, { weight: 600, alpha: fadeIn(u, 0.35, 0.7) });
   vignette();
 }
 
 function sceneIntro(u, d) {
   baseBg();
-  photo(img('pour'), 1.12 + 0.03 * (u / d), -20, -10, 0.5, 1);
-  if (u > 0.05) {
-    const lp = back(rng(u, 0.05, 0.5));
+  photo(img('pour'), 1.12 + 0.03 * (u / d), -20, -10, 0.46, 1);
+  warmGlow(270, 380, 360, 0.3);
+  kicker('PERKENALKAN', 176, GOLD, fadeIn(u, 0, 0.25));
+  rays(270, 372, 96, 260, 16, u * 0.12, GOLD, 0.07);
+  if (u > 0.03) {
+    const lp = back(rng(u, 0.03, 0.45));
     c.save();
-    c.globalAlpha *= clamp(rng(u, 0.05, 0.25));
-    c.translate(270, 350); c.scale(0.72 + 0.28 * lp, 0.72 + 0.28 * lp);
+    c.globalAlpha *= clamp(rng(u, 0.03, 0.2));
+    c.translate(270, 372); c.scale(0.7 + 0.3 * lp, 0.7 + 0.3 * lp);
     c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 42; c.shadowOffsetY = 14;
-    rr(-70, -70, 140, 140, 34); c.clip(); c.drawImage(img('logo'), -70, -70, 140, 140); c.restore();
+    rr(-78, -78, 156, 156, 38); c.clip(); c.drawImage(img('logo'), -78, -78, 156, 156); c.restore();
     c.restore();
   }
-  txt('KalysPOS', 270, 490, 64, CREAM, { weight: 800, spacing: -2, alpha: fadeIn(u, 0.3, 0.75) });
-  txt('Mudah, Cepat, Terarah', 270, 530, 24, MINT, { weight: 600, alpha: fadeIn(u, 0.6, 1.0) });
-  const chips = [['Kasir', 1.4], ['Stok', 1.85], ['Laporan', 2.3]];
-  const cw = 124, total = chips.length * cw + 24 * (chips.length - 1);
-  chips.forEach(([label, t0], i) => {
-    const p = fadeIn(u, t0, t0 + 0.35);
-    if (p <= 0) return;
-    const x = 270 - total / 2 + i * (cw + 24);
-    c.save(); c.globalAlpha *= p; c.translate(0, (1 - p) * 18);
-    fillRR(x, 580, cw, 48, 24, 'rgba(167,224,188,.12)');
-    c.strokeStyle = 'rgba(167,224,188,.45)'; c.lineWidth = 1.5; rr(x, 580, cw, 48, 24); c.stroke();
-    txt(label, x + cw / 2, 611, 20, CREAM, { weight: 700 });
-    c.restore();
-  });
-  const po = fadeIn(u, 3.45, 3.9);
-  if (po > 0) {
-    c.save(); c.globalAlpha *= po;
-    fillRR(135, 680, 270, 54, 27, 'rgba(243,201,105,.14)');
-    c.strokeStyle = 'rgba(243,201,105,.55)'; c.lineWidth = 1.5; rr(135, 680, 270, 54, 27); c.stroke();
-    txt('Jalan tanpa internet', 270, 714, 22, GOLD, { weight: 700 });
-    c.restore();
-  }
+  txtFit('KalysPOS', 270, 560, 74, 460, CREAM, { weight: 800, spacing: -2, alpha: fadeIn(u, 0.24, 0.62) });
+  txt('Aplikasi kasir Android', 270, 606, 24, MINT, { weight: 600, alpha: fadeIn(u, 0.45, 0.85) });
   vignette();
 }
 
-function sceneKasir(u, d) {
-  baseBg(); warmGlow(420, 220, 330, .35);
-  txt('PESANAN TINGGAL', 270, 118, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
-  txt('Diketuk. Tercetak.', 270, 170, 44, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
-  drawPhone(145, 218, 250, 420);
-  txt('Pesanan #028', 167, 278, 19, CREAM, { weight: 700, align: 'left' });
+function sceneAndroid(u, d) {
+  baseBg(); warmGlow(430, 150, 320, 0.26);
+  kicker('FITUR LENGKAP', 138, GOLD, fadeIn(u, 0, 0.3));
+  txtFit('Satu aplikasi', 270, 208, 44, 460, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.35) });
+  txtFit('kasir Android', 270, 258, 44, 460, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.12, 0.45) });
+  const cards = [
+    ['Kafe', icoCup, 0.58],
+    ['Warung kopi', icoMug, 0.68],
+    ['Restoran', icoFork, 0.78],
+    ['Toko', icoShop, 0.88]
+  ];
+  cards.forEach((it, i) => {
+    const at = it[2] * d;
+    const p = fadeIn(u, at, at + 0.32);
+    if (p <= 0) return;
+    const x = 55 + (i % 2) * 225, y = 330 + Math.floor(i / 2) * 118;
+    c.save(); c.globalAlpha *= p; c.translate(0, (1 - p) * 24);
+    fillRR(x, y, 205, 100, 24, 'rgba(8,45,35,.86)');
+    c.strokeStyle = 'rgba(167,224,188,.3)'; c.lineWidth = 1.5; rr(x, y, 205, 100, 24); c.stroke();
+    it[1](x + 44, y + 50, 32, MINT);
+    txt(it[0], x + 84, y + 57, 18, CREAM, { weight: 700, align: 'left' });
+    c.restore();
+  });
+  txt('Kasir, stok, HPP, laporan, sinkron', 270, 640, 17, MINT, { weight: 600, alpha: fadeIn(u, 0.55 * d, 0.55 * d + 0.35) });
+  vignette();
+}
+
+function sceneTransaksi(u, d) {
+  baseBg(); warmGlow(420, 220, 330, 0.32);
+  kicker('KASIR', 132, GOLD, fadeIn(u, 0, 0.25));
+  txtFit('Transaksi lebih cepat.', 270, 196, 42, 462, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.3) });
+  drawPhone(150, 236, 240, 400);
+  txt('Pesanan #028', 172, 296, 18, CREAM, { weight: 700, align: 'left' });
   const items = [['Kopi susu', 'Rp24.000'], ['Croissant', 'Rp18.000']];
   items.forEach(([n, v], i) => {
-    const y = 322 + i * 40;
-    txt(n, 167, y, 18, SOFT, { weight: 600, align: 'left' });
-    txt(v, 373, y, 18, CREAM, { weight: 700, align: 'right' });
+    const y = 338 + i * 38;
+    txt(n, 172, y, 17, SOFT, { weight: 600, align: 'left' });
+    txt(v, 368, y, 17, CREAM, { weight: 700, align: 'right' });
     c.strokeStyle = 'rgba(255,248,230,.10)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(167, y + 13); c.lineTo(373, y + 13); c.stroke();
+    c.beginPath(); c.moveTo(172, y + 12); c.lineTo(368, y + 12); c.stroke();
   });
-  txt('Total', 167, 420, 18, SOFT, { weight: 600, align: 'left' });
-  txt('Rp42.000', 373, 422, 26, GOLD, { weight: 800, align: 'right' });
-  const press = clamp(rng(u, 0.95, 1.06) - rng(u, 1.28, 1.45));
-  const bp = fadeIn(u, 0.35, 0.7);
-  c.save(); c.globalAlpha *= bp; c.translate(270, 492); c.scale(1 - 0.06 * press, 1 - 0.06 * press);
-  fillRR(-95, -25, 190, 50, 16, press > 0.2 ? CREAM : MINT);
-  txt('BAYAR', 0, 8, 22, INK, { weight: 800, spacing: 1 });
-  if (press > 0.2) {
+  txt('Total', 172, 432, 17, SOFT, { weight: 600, align: 'left' });
+  txt('Rp42.000', 368, 434, 25, GOLD, { weight: 800, align: 'right' });
+  const tapAt = 0.30 * d, tapLen = 0.28;
+  const press = clamp(rng(u, tapAt, tapAt + 0.12) - rng(u, tapAt + tapLen, tapAt + tapLen + 0.16));
+  c.save(); c.globalAlpha *= fadeIn(u, 0.1, 0.34);
+  c.translate(270, 506); c.scale(1 - 0.06 * press, 1 - 0.06 * press);
+  fillRR(-92, -25, 184, 50, 16, press > 0.2 ? CREAM : MINT);
+  txt('BAYAR', 0, 8, 21, INK, { weight: 800, spacing: 1 });
+  if (u > tapAt && u < tapAt + 0.7) {
     c.strokeStyle = 'rgba(167,224,188,.7)'; c.lineWidth = 2;
-    c.beginPath(); c.arc(0, 0, 30 + (u - 0.95) * 160, 0, 7); c.stroke();
+    c.beginPath(); c.arc(0, 0, 28 + (u - tapAt) * 150, 0, 7); c.stroke();
   }
   c.restore();
-  const rp = easeOut(rng(u, 1.75, 2.35));
-  if (rp > 0) {
-    const ry = 480 + rp * 165;
-    c.save();
-    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
-    fillRR(170, ry, 200, 206, 6, '#fffaf0'); c.restore();
-    c.save(); c.beginPath(); c.rect(170, ry, 200, 206); c.clip();
-    txt('KAFE SORE', 270, ry + 34, 17, INK, { weight: 800, spacing: 1.5 });
-    txt('No. 028  •  16:20', 270, ry + 55, 12, 'rgba(8,53,45,.7)', { weight: 600 });
-    c.strokeStyle = 'rgba(8,53,45,.28)'; c.setLineDash([4, 4]);
-    c.beginPath(); c.moveTo(186, ry + 67); c.lineTo(354, ry + 67); c.stroke(); c.setLineDash([]);
-    txt('1 × Kopi susu', 186, ry + 94, 14, INK, { weight: 600, align: 'left' });
-    txt('Rp24.000', 354, ry + 94, 14, INK, { weight: 700, align: 'right' });
-    txt('1 × Croissant', 186, ry + 118, 14, INK, { weight: 600, align: 'left' });
-    txt('Rp18.000', 354, ry + 118, 14, INK, { weight: 700, align: 'right' });
-    txt('LUNAS', 270, ry + 162, 18, '#16714c', { weight: 800, spacing: 2.5 });
-    txt('Terima kasih', 270, ry + 188, 12, 'rgba(8,53,45,.7)', { weight: 600 });
+  const doneAt = 0.62 * d;
+  const ok = fadeIn(u, doneAt, doneAt + 0.3);
+  if (ok > 0) {
+    c.save(); c.globalAlpha *= ok;
+    const k = 0.7 + 0.3 * back(rng(u, doneAt, doneAt + 0.3));
+    c.translate(270, 560); c.scale(k, k);
+    drawCheck(0, 0, 26, MINT, '#041a14');
     c.restore();
   }
-  txt('Scan barcode • Bayar gabungan • Struk thermal', 270, 876, 17, MINT, { weight: 600, alpha: fadeIn(u, 3.0, 3.4) });
+  txt('Scan barcode • Bayar gabungan • Cetak struk', 270, 692, 16, MINT, { weight: 600, alpha: fadeIn(u, 0.78 * d, 0.78 * d + 0.3) });
   vignette();
 }
 
 function sceneStok(u, d) {
-  baseBg(); warmGlow(460, 170, 310, .3);
-  txt('RESEP & STOK', 270, 110, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
-  txt('Stok turun otomatis,', 270, 164, 40, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
-  txt('HPP ikut terhitung.', 270, 212, 40, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.2, 0.6) });
-  const cp = fadeIn(u, 0.35, 0.8);
-  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 26);
-  fillRR(60, 270, 420, 364, 28, 'rgba(8,45,35,.8)');
-  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(60, 270, 420, 364, 28); c.stroke();
-  txt('Kopi susu terjual 1×', 90, 318, 20, CREAM, { weight: 700, align: 'left' });
-  fillRR(316, 297, 136, 30, 15, 'rgba(167,224,188,.16)');
-  txt('18 g + 150 ml', 384, 317, 13, MINT, { weight: 700 });
+  baseBg(); warmGlow(460, 170, 310, 0.28);
+  kicker('STOK', 132, GOLD, fadeIn(u, 0, 0.25));
+  txtFit('Stok terpotong otomatis.', 270, 196, 40, 462, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.3) });
+  const cp = fadeIn(u, 0.08, 0.34);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 24);
+  fillRR(60, 248, 420, 300, 28, 'rgba(8,45,35,.84)');
+  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(60, 248, 420, 300, 28); c.stroke();
+  txt('Kopi susu terjual 2×', 90, 296, 19, CREAM, { weight: 700, align: 'left' });
+  fillRR(318, 274, 132, 30, 15, 'rgba(167,224,188,.16)');
+  txt('resep otomatis', 384, 294, 12, MINT, { weight: 700 });
   const rows = [
-    { t: 0.8, name: 'Biji kopi', from: 500, to: 482, unit: 'g' },
-    { t: 1.7, name: 'Susu', from: 1000, to: 850, unit: 'ml' }
+    { t: 0.16, name: 'Biji kopi', from: 500, to: 464, unit: 'g' },
+    { t: 0.36, name: 'Susu', from: 1000, to: 700, unit: 'ml' }
   ];
-  let y = 382;
+  let y = 356;
   rows.forEach(r => {
-    const show = clamp(rng(u, r.t - 0.15, r.t + 0.15));
-    if (show <= 0) { y += 92; return; }
-    const p = easeOut(rng(u, r.t, r.t + 1.0));
+    const at = r.t * d;
+    const p = easeOut(rng(u, at, at + 0.45 * d + 0.3));
     const cur = Math.round(r.from - (r.from - r.to) * p);
-    c.save(); c.globalAlpha *= show;
-    txt(r.name, 90, y, 20, SOFT, { weight: 600, align: 'left' });
-    txt(cur.toLocaleString('id-ID') + ' ' + r.unit, 390, y, 22, CREAM, { weight: 700, align: 'right' });
+    txt(r.name, 90, y, 19, SOFT, { weight: 600, align: 'left' });
+    txt(cur.toLocaleString('id-ID') + ' ' + r.unit, 390, y, 21, CREAM, { weight: 700, align: 'right' });
     fillRR(90, y + 14, 300, 10, 5, 'rgba(255,248,230,.12)');
     const wf = 300 * (1 - (1 - r.to / r.from) * p);
-    fillRR(90, y + 14, wf, 10, 5, MINT);
-    c.restore();
+    fillRR(90, y + 14, Math.max(10, wf), 10, 5, MINT);
     y += 92;
   });
-  const hp = fadeIn(u, 4.35, 4.75);
-  if (hp > 0) {
-    c.save(); c.globalAlpha *= hp;
-    c.strokeStyle = 'rgba(255,248,230,.14)'; c.beginPath(); c.moveTo(90, 558); c.lineTo(450, 558); c.stroke();
-    txt('HPP per cup', 90, 602, 20, SOFT, { weight: 700, align: 'left' });
-    txt('Rp6.400', 450, 604, 34, GOLD, { weight: 800, align: 'right' });
-    c.restore();
-  }
+  txt('Stok bahan ikut turun, tanpa hitung manual.', 270, 514, 15, MINT, { weight: 600 });
   c.restore();
-  txt('FEFO • Waste • Daftar belanja', 270, 696, 18, MINT, { weight: 600, alpha: fadeIn(u, 5.0, 5.5) });
+  txt('FEFO • Waste • Daftar belanja • Opname', 270, 606, 16, MINT, { weight: 600, alpha: fadeIn(u, 0.78 * d, 0.78 * d + 0.3) });
   vignette();
 }
 
-function sceneLaba(u, d) {
-  baseBg(); warmGlow(120, 210, 310, .22);
-  txt('LAPORAN', 270, 110, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
-  txt('Laba bersih,', 270, 164, 44, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
-  txt('bukan cuma omzet.', 270, 214, 44, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.15, 0.55) });
-  const cp = fadeIn(u, 0.4, 0.85);
-  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 26);
-  fillRR(60, 270, 420, 410, 28, 'rgba(8,45,35,.8)');
-  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(60, 270, 420, 410, 28); c.stroke();
-  const rows = [
-    { t: 0.9, name: 'Omzet', val: '1.200.000' },
-    { t: 2.75, name: 'HPP', val: '−516.000' },
-    { t: 3.35, name: 'Biaya operasional', val: '−300.000' }
-  ];
-  let y = 322;
-  rows.forEach(r => {
-    const p = fadeIn(u, r.t, r.t + 0.4);
-    if (p <= 0) { y += 62; return; }
+function sceneHpp(u, d) {
+  baseBg(); warmGlow(120, 190, 310, 0.24);
+  kicker('HPP', 132, GOLD, fadeIn(u, 0, 0.25));
+  txtFit('HPP langsung terhitung.', 270, 196, 40, 462, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.3) });
+  const cp = fadeIn(u, 0.08, 0.34);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 24);
+  fillRR(85, 250, 370, 320, 28, 'rgba(8,45,35,.84)');
+  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(85, 250, 370, 320, 28); c.stroke();
+  txt('1 × Kopi susu', 115, 300, 19, CREAM, { weight: 700, align: 'left' });
+  const rows = [['Biji kopi 18 g', 'Rp2.880'], ['Susu 150 ml', 'Rp1.950'], ['Kemasan & es', 'Rp1.570']];
+  rows.forEach((r, i) => {
+    const at = (0.12 + i * 0.1) * d;
+    const p = fadeIn(u, at, at + 0.3);
+    const y = 346 + i * 38;
     c.save(); c.globalAlpha *= p;
-    txt(r.name, 90, y, 21, SOFT, { weight: 600, align: 'left' });
-    txt('Rp' + r.val, 450, y, 22, CREAM, { weight: 700, align: 'right' });
-    c.strokeStyle = 'rgba(255,248,230,.08)'; c.beginPath(); c.moveTo(90, y + 16); c.lineTo(450, y + 16); c.stroke();
+    txt(r[0], 115, y, 16, SOFT, { weight: 600, align: 'left' });
+    txt(r[1], 425, y, 16, CREAM, { weight: 700, align: 'right' });
     c.restore();
-    y += 62;
   });
-  const lp = fadeIn(u, 4.75, 5.15);
-  if (lp > 0) {
-    c.save(); c.globalAlpha *= lp;
-    const count = easeOut(rng(u, 4.75, 6.0));
-    const value = Math.round(384000 * count);
-    txt('LABA BERSIH', 90, 536, 16, MINT, { weight: 800, spacing: 2, align: 'left' });
-    fillRR(324, 508, 126, 36, 18, 'rgba(167,224,188,.16)');
-    txt('Margin 32%', 387, 532, 15, MINT, { weight: 700 });
-    txt('Rp' + value.toLocaleString('id-ID'), 90, 606, 50, GOLD, { weight: 800, align: 'left', spacing: -1 });
+  c.strokeStyle = 'rgba(255,248,230,.14)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(115, 462); c.lineTo(425, 462); c.stroke();
+  const hp = fadeIn(u, 0.52 * d, 0.52 * d + 0.35);
+  if (hp > 0) {
+    c.save(); c.globalAlpha *= hp;
+    txt('HPP per cup', 115, 498, 18, MINT, { weight: 800, spacing: 1.5, align: 'left' });
+    const value = Math.round(6400 * easeOut(rng(u, 0.52 * d, 0.52 * d + 0.6)));
+    txt('Rp' + value.toLocaleString('id-ID'), 425, 528, 40, GOLD, { weight: 800, align: 'right' });
     c.restore();
   }
   c.restore();
-  txt('Ekspor Excel & PDF • Perbandingan periode', 270, 748, 17, MINT, { weight: 600, alpha: fadeIn(u, 5.6, 6.1) });
+  txt('Margin & harga jual ikut terhitung.', 270, 624, 16, MINT, { weight: 600, alpha: fadeIn(u, 0.78 * d, 0.78 * d + 0.3) });
+  vignette();
+}
+
+function sceneLaporan(u, d) {
+  baseBg(); warmGlow(120, 170, 310, 0.22);
+  kicker('LAPORAN', 132, GOLD, fadeIn(u, 0, 0.25));
+  txtFit('Laporan keuntungan', 270, 196, 42, 462, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.3) });
+  txtFit('tersaji lengkap.', 270, 248, 42, 462, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.1, 0.4) });
+  const cp = fadeIn(u, 0.1, 0.36);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 24);
+  fillRR(60, 300, 420, 350, 28, 'rgba(8,45,35,.84)');
+  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(60, 300, 420, 350, 28); c.stroke();
+  const bars = [0.34, 0.46, 0.4, 0.62, 0.74, 0.9];
+  bars.forEach((b, i) => {
+    const at = 0.18 * d + i * 0.045 * d;
+    const p = easeOut(rng(u, at, at + 0.34));
+    const bh = 112 * b * p;
+    fillRR(96 + i * 52, 432 - bh, 30, Math.max(4, bh), 8, i === bars.length - 1 ? GOLD : 'rgba(167,224,188,.5)');
+  });
+  c.strokeStyle = 'rgba(255,248,230,.14)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(92, 434); c.lineTo(448, 434); c.stroke();
+  txt('Omzet', 96, 478, 17, SOFT, { weight: 600, align: 'left' });
+  txt('Rp1.200.000', 444, 478, 18, CREAM, { weight: 700, align: 'right' });
+  const lp = fadeIn(u, 0.56 * d, 0.56 * d + 0.35);
+  if (lp > 0) {
+    c.save(); c.globalAlpha *= lp;
+    txt('LABA BERSIH', 96, 528, 15, MINT, { weight: 800, spacing: 2, align: 'left' });
+    txt('Rp384.000', 444, 532, 34, GOLD, { weight: 800, align: 'right' });
+    c.restore();
+  }
+  c.restore();
+  txt('Ekspor Excel & PDF • Perbandingan periode', 270, 712, 16, MINT, { weight: 600, alpha: fadeIn(u, 0.74 * d, 0.74 * d + 0.3) });
+  vignette();
+}
+
+function sceneTerintegrasi(u, d) {
+  baseBg(); warmGlow(120, 150, 310, 0.22);
+  kicker('TERINTEGRASI', 132, GOLD, fadeIn(u, 0, 0.25));
+  txtFit('Satu toko,', 270, 196, 42, 440, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.3) });
+  txtFit('banyak perangkat.', 270, 246, 42, 460, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.08, 0.36) });
+  const p1 = fadeIn(u, 0.05, 0.35);
+  drawPhone(52, 300, 180, 300, 26);
+  drawPhone(308, 300, 180, 300, 26);
+  c.save(); c.globalAlpha *= p1;
+  txt('HP Kasir', 142, 348, 17, CREAM, { weight: 700 });
+  txt('Pesanan #028', 142, 386, 14, SOFT, { weight: 600 });
+  txt('Lunas', 142, 414, 14, MINT, { weight: 700 });
+  txt('HP Owner', 398, 348, 17, CREAM, { weight: 700 });
+  txt('Laba hari ini', 398, 386, 14, SOFT, { weight: 600 });
+  txt('Rp384.000', 398, 414, 16, GOLD, { weight: 800 });
+  c.restore();
+  const sp = fadeIn(u, 0.3 * d, 0.3 * d + 0.3);
+  if (sp > 0) {
+    c.save(); c.globalAlpha *= sp;
+    c.strokeStyle = 'rgba(243,201,105,.5)'; c.lineWidth = 3; c.setLineDash([6, 8]); c.lineDashOffset = -u * 34;
+    c.beginPath(); c.moveTo(236, 452); c.lineTo(304, 452); c.stroke(); c.setLineDash([]);
+    const flow = (u * 1.3) % 1;
+    for (let k = 0; k < 2; k++) {
+      const x = 238 + ((flow + k * 0.5) % 1) * 64;
+      c.fillStyle = GOLD; c.beginPath(); c.arc(x, 452, 4, 0, 7); c.fill();
+    }
+    const ok = fadeIn(u, 0.52 * d, 0.52 * d + 0.3);
+    if (ok > 0) { c.globalAlpha *= ok; drawCheck(142, 540, 18, MINT, '#041a14'); drawCheck(398, 540, 18, MINT, '#041a14'); }
+    c.restore();
+  }
+  txt('Data tersinkron antar HP', 270, 668, 20, CREAM, { weight: 700, alpha: fadeIn(u, 0.6 * d, 0.6 * d + 0.3) });
+  txt('Lewat Google Sheet milik toko • Wi-Fi lokal', 270, 706, 15, MINT, { weight: 600, alpha: fadeIn(u, 0.72 * d, 0.72 * d + 0.3) });
+  vignette();
+}
+
+function sceneQrStruk(u, d) {
+  baseBg(); warmGlow(420, 160, 310, 0.24);
+  kicker('FITUR', 132, GOLD, fadeIn(u, 0, 0.25));
+  txtFit('QR meja & cetak struk.', 270, 196, 38, 462, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.3) });
+  const p1 = fadeIn(u, 0.05, 0.3);
+  c.save(); c.globalAlpha *= p1; c.translate(0, (1 - p1) * 22);
+  fillRR(55, 262, 205, 300, 24, 'rgba(8,45,35,.86)');
+  c.strokeStyle = 'rgba(167,224,188,.3)'; c.lineWidth = 1.5; rr(55, 262, 205, 300, 24); c.stroke();
+  drawQR(100, 292, 116, 21, INK, '#fffaf0');
+  txt('QR Meja 1', 157, 458, 19, CREAM, { weight: 700 });
+  txt('Pesan dari meja', 157, 488, 14, MINT, { weight: 600 });
+  txt('langsung ke kasir', 157, 510, 14, MINT, { weight: 600 });
+  c.restore();
+  const at2 = 0.24 * d;
+  const p2 = fadeIn(u, at2, at2 + 0.32);
+  if (p2 > 0) {
+    c.save(); c.globalAlpha *= p2;
+    const ry = 284 + (1 - easeOut(rng(u, at2, at2 + 0.4))) * 40;
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+    fillRR(300, ry, 185, 258, 8, '#fffaf0');
+    c.restore();
+    txt('KALYSPOS', 392, ry + 30, 15, INK, { weight: 800, spacing: 1.5 });
+    txt('No. 028 • Meja 1', 392, ry + 50, 11, 'rgba(8,53,45,.7)', { weight: 600 });
+    c.strokeStyle = 'rgba(8,53,45,.28)'; c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(314, ry + 62); c.lineTo(470, ry + 62); c.stroke(); c.setLineDash([]);
+    txt('1 × Kopi susu', 314, ry + 88, 13, INK, { weight: 600, align: 'left' });
+    txt('Rp24.000', 470, ry + 88, 13, INK, { weight: 700, align: 'right' });
+    txt('1 × Croissant', 314, ry + 110, 13, INK, { weight: 600, align: 'left' });
+    txt('Rp18.000', 470, ry + 110, 13, INK, { weight: 700, align: 'right' });
+    txt('LUNAS', 392, ry + 150, 16, '#16714c', { weight: 800, spacing: 2.5 });
+    drawQR(356, ry + 166, 72, 15, INK, '#fffaf0');
+    c.restore();
+  }
+  txt('Struk thermal • Tiket dapur • Struk WhatsApp', 270, 640, 16, MINT, { weight: 600, alpha: fadeIn(u, 0.62 * d, 0.62 * d + 0.3) });
   vignette();
 }
 
 function sceneOwner(u, d) {
-  baseBg(); warmGlow(430, 150, 310, .26);
-  txt('HAK AKSES', 270, 110, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
-  txt('Laporan & setelan', 270, 164, 42, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
-  txt('terkunci PIN.', 270, 212, 42, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.15, 0.55) });
-  const cp = fadeIn(u, 0.35, 0.8);
+  baseBg(); warmGlow(430, 150, 310, 0.26);
+  kicker('AKSES PEMILIK', 132, GOLD, fadeIn(u, 0, 0.25));
+  txtFit('Khusus pemilik usaha.', 270, 196, 40, 462, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.3) });
+  const cp = fadeIn(u, 0.06, 0.32);
   c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 24);
-  fillRR(90, 264, 360, 350, 30, 'rgba(8,45,35,.82)');
-  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(90, 264, 360, 350, 30); c.stroke();
-  const open = easeInOut(rng(u, 2.35, 2.7));
+  fillRR(95, 240, 350, 330, 30, 'rgba(8,45,35,.84)');
+  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(95, 240, 350, 330, 30); c.stroke();
+  const open = easeInOut(rng(u, 0.5 * d, 0.5 * d + 0.3));
   c.save(); c.translate(0, -10 * open);
   c.strokeStyle = MINT; c.lineWidth = 9; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(244, 390); c.lineTo(244, 370); c.arc(270, 370, 26, Math.PI, 0); c.lineTo(296, 390); c.stroke();
+  c.beginPath(); c.moveTo(244, 366); c.lineTo(244, 346); c.arc(270, 346, 26, Math.PI, 0); c.lineTo(296, 366); c.stroke();
   c.restore();
-  fillRR(230, 388, 80, 58, 14, open > 0.6 ? '#1b7a53' : MINT);
-  c.fillStyle = INK; c.beginPath(); c.arc(270, 412, 7, 0, 7); c.fill();
+  fillRR(230, 364, 80, 58, 14, open > 0.6 ? '#1b7a53' : MINT);
+  c.fillStyle = INK; c.beginPath(); c.arc(270, 388, 7, 0, 7); c.fill();
   for (let i = 0; i < 6; i++) {
-    const f = rng(u, 1.25 + i * 0.16, 1.42 + i * 0.16);
+    const f = rng(u, 0.14 * d + i * 0.07 * d, 0.26 * d + i * 0.07 * d);
     const cx = 198 + i * 29;
-    c.beginPath(); c.arc(cx, 494, 9, 0, 7);
+    c.beginPath(); c.arc(cx, 468, 9, 0, 7);
     c.fillStyle = f > 0.5 ? MINT : 'rgba(255,248,230,.16)'; c.fill();
     c.strokeStyle = 'rgba(167,224,188,.5)'; c.lineWidth = 1.5; c.stroke();
   }
-  const ok = fadeIn(u, 2.55, 2.9);
-  if (ok > 0) txt('Akses owner diberikan', 270, 562, 21, MINT, { weight: 800, alpha: ok });
-  else txt('Masukkan PIN owner', 270, 562, 18, SOFT, { weight: 600, alpha: fadeIn(u, 1.0, 1.3) });
+  const ok = fadeIn(u, 0.58 * d, 0.58 * d + 0.3);
+  if (ok > 0) txt('Akses owner diberikan', 270, 528, 20, MINT, { weight: 800, alpha: ok });
+  else txt('Masukkan PIN owner', 270, 528, 17, SOFT, { weight: 600, alpha: fadeIn(u, 0.05, 0.3) });
   c.restore();
-  txt('Karyawan fokus jualan,', 270, 700, 32, CREAM, { weight: 800, alpha: fadeIn(u, 2.95, 3.4) });
-  txt('bukan lihat omzet.', 270, 742, 32, SOFT, { weight: 700, alpha: fadeIn(u, 3.1, 3.55) });
-  txt('Kunci otomatis saat idle • Log audit', 270, 812, 17, MINT, { weight: 600, alpha: fadeIn(u, 4.0, 4.5) });
+  txt('PIN owner • Kunci otomatis • Log audit', 270, 636, 17, MINT, { weight: 600, alpha: fadeIn(u, 0.68 * d, 0.68 * d + 0.3) });
   vignette();
 }
 
-function sceneSync(u, d) {
-  baseBg(); warmGlow(120, 140, 310, .22);
-  txt('SINKRON', 270, 110, 18, GOLD, { weight: 700, spacing: 2.5, alpha: fadeIn(u, 0, 0.3) });
-  txt('Satu toko,', 270, 164, 44, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0, 0.4) });
-  txt('banyak HP.', 270, 214, 44, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.12, 0.5) });
-  const p1 = fadeIn(u, 0.4, 0.85);
-  drawPhone(52, 278, 180, 286, 26);
-  drawPhone(308, 278, 180, 286, 26);
-  c.save(); c.globalAlpha *= p1;
-  txt('HP Kasir', 142, 322, 17, CREAM, { weight: 700 });
-  txt('Pesanan #028', 142, 362, 14, SOFT, { weight: 600 });
-  txt('Lunas', 142, 390, 14, MINT, { weight: 700 });
-  txt('HP Owner', 398, 322, 17, CREAM, { weight: 700 });
-  txt('Laba hari ini', 398, 362, 14, SOFT, { weight: 600 });
-  txt('Rp384.000', 398, 390, 16, GOLD, { weight: 800 });
-  c.restore();
-  const sp = fadeIn(u, 2.2, 2.6);
-  if (sp > 0) {
-    c.save(); c.globalAlpha *= sp;
-    c.strokeStyle = 'rgba(243,201,105,.5)'; c.lineWidth = 3; c.setLineDash([6, 8]); c.lineDashOffset = -u * 34;
-    c.beginPath(); c.moveTo(236, 428); c.lineTo(304, 428); c.stroke(); c.setLineDash([]);
-    const flow = (u * 1.3) % 1;
-    for (let k = 0; k < 2; k++) {
-      const x = 238 + ((flow + k * 0.5) % 1) * 64;
-      c.fillStyle = GOLD; c.beginPath(); c.arc(x, 428, 4, 0, 7); c.fill();
+function sceneOffline(u, d) {
+  baseBg(); warmGlow(270, 330, 340, 0.24);
+  kicker('TANPA INTERNET', 150, GOLD, fadeIn(u, 0, 0.3));
+  const cut = 0.42 * d;
+  if (u < cut + 0.15) {
+    const a = clamp(1 - rng(u, cut, cut + 0.15));
+    c.save(); c.globalAlpha *= fadeIn(u, 0.02, 0.32) * a;
+    fillRR(190, 232, 160, 160, 44, 'rgba(255,154,122,.12)');
+    c.strokeStyle = 'rgba(255,154,122,.5)'; c.lineWidth = 2; rr(190, 232, 160, 160, 44); c.stroke();
+    icoWifi(270, 292, 86, RED, true);
+    txtFit('Internet mati…', 270, 478, 46, 440, CREAM, { weight: 800, spacing: -1 });
+    txt('Saat paling sibuk pun.', 270, 520, 20, SOFT, { weight: 600 });
+    c.restore();
+  }
+  if (u >= cut) {
+    const p = fadeIn(u, cut, cut + 0.4);
+    c.save(); c.globalAlpha *= p; c.translate(0, (1 - p) * 28);
+    const k = 0.8 + 0.2 * back(rng(u, cut, cut + 0.36));
+    c.save(); c.translate(270, 300); c.scale(k, k);
+    drawCheck(0, 0, 54, MINT, '#041a14');
+    c.restore();
+    txtFit('Bisnis tetap berjalan.', 270, 478, 42, 460, GOLD, { weight: 800, spacing: -1 });
+    txt('Kasir, stok, struk, laporan — tetap jalan.', 270, 526, 18, CREAM, { weight: 600 });
+    c.restore();
+  }
+  txt('Mode offline penuh • Sinkron otomatis saat online', 270, 640, 16, MINT, { weight: 600, alpha: fadeIn(u, 0.72 * d, 0.72 * d + 0.3) });
+  vignette();
+}
+
+function sceneKabar(u, d) {
+  baseBg(); warmGlow(270, 320, 370, 0.34);
+  rays(270, 300, 70, 250, 14, -u * 0.1, GOLD, 0.05);
+  kicker('PENGUMUMAN', 138, GOLD, fadeIn(u, 0, 0.3));
+  const p1 = fadeIn(u, 0.03, 0.36);
+  if (p1 > 0) {
+    c.save(); c.globalAlpha *= p1;
+    const k = 0.72 + 0.28 * back(rng(u, 0.03, 0.4));
+    c.translate(270, 300); c.scale(k, k);
+    fillRR(-70, -70, 140, 140, 36, 'rgba(243,201,105,.14)');
+    c.strokeStyle = 'rgba(243,201,105,.5)'; c.lineWidth = 2; rr(-70, -70, 140, 140, 36); c.stroke();
+    icoGift(0, 2, 92, GOLD);
+    c.restore();
+    for (let i = 0; i < 6; i++) {
+      const ang = i * 1.05 + 0.4;
+      const rad = 120 + 26 * Math.sin(u * 2.2 + i);
+      spark(270 + Math.cos(ang) * rad, 300 + Math.sin(ang) * rad, 9 + (i % 3) * 3, GOLD, 0.55 * p1 * (0.5 + 0.5 * Math.sin(u * 3 + i)));
     }
-    const ok = fadeIn(u, 2.35, 2.75);
-    if (ok > 0) { c.globalAlpha *= ok; drawCheck(142, 512, 18, MINT, '#041a14'); drawCheck(398, 512, 18, MINT, '#041a14'); }
+  }
+  txtFit('Ada kabar menarik.', 270, 520, 46, 462, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.14, 0.48) });
+  txtFit('untuk kamu.', 270, 576, 32, MINT, { weight: 700, alpha: fadeIn(u, 0.42 * d, 0.42 * d + 0.35) });
+  vignette();
+}
+
+function sceneFlash(u, d) {
+  baseBg();
+  rays(270, 420, 110, 520, 18, u * 0.16, GOLD, 0.08);
+  warmGlow(270, 400, 380, 0.4);
+  if (u > 0.02) {
+    const lp = back(rng(u, 0.02, 0.36));
+    c.save(); c.globalAlpha *= clamp(rng(u, 0.02, 0.2)); c.translate(270, 208); c.scale(0.7 + 0.3 * lp, 0.7 + 0.3 * lp);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30; c.shadowOffsetY = 10;
+    rr(-58, -58, 116, 116, 30); c.clip(); c.drawImage(img('logo'), -58, -58, 116, 116); c.restore();
     c.restore();
   }
-  const cs = fadeIn(u, 4.3, 4.7);
-  if (cs > 0) {
-    c.save(); c.globalAlpha *= cs; c.translate(0, (1 - cs) * 20);
-    fillRR(60, 612, 420, 92, 26, 'rgba(8,45,35,.82)');
-    c.strokeStyle = 'rgba(167,224,188,.3)'; c.lineWidth = 1.5; rr(60, 612, 420, 92, 26); c.stroke();
-    c.strokeStyle = MINT; c.lineWidth = 2.5;
-    c.strokeRect(84, 638, 34, 38); c.beginPath(); c.moveTo(84, 651); c.lineTo(118, 651); c.moveTo(84, 664); c.lineTo(118, 664);
-    c.moveTo(95, 638); c.lineTo(95, 676); c.moveTo(107, 638); c.lineTo(107, 676); c.stroke();
-    txt('Google Sheet milik toko sendiri', 138, 650, 19, CREAM, { weight: 700, align: 'left' });
-    txt('Data tetap jadi milik Anda', 138, 680, 15, MINT, { weight: 600, align: 'left' });
+  if (u > 0.04) {
+    const fp = back(rng(u, 0.04, 0.42));
+    c.save();
+    c.globalAlpha *= clamp(rng(u, 0.04, 0.22));
+    c.translate(270, 452); c.rotate(-0.09); c.scale(0.7 + 0.3 * fp, 0.7 + 0.3 * fp);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 30; c.shadowOffsetY = 12;
+    fillRR(-245, -72, 490, 144, 28, GOLD);
+    c.restore();
+    txtFit('FLASH SALE', 0, 30, 86, 440, INK, { weight: 800, spacing: -2 });
+    bolt(-212, 0, 34, INK); bolt(212, 0, 34, INK);
     c.restore();
   }
-  const c2 = fadeIn(u, 5.45, 5.85);
-  if (c2 > 0) {
-    c.save(); c.globalAlpha *= c2; c.translate(0, (1 - c2) * 18);
-    fillRR(60, 722, 420, 64, 24, 'rgba(243,201,105,.12)');
-    c.strokeStyle = 'rgba(243,201,105,.4)'; c.lineWidth = 1.5; rr(60, 722, 420, 64, 24); c.stroke();
-    txt('Sinkron Wi-Fi lokal • Antre saat offline', 270, 762, 18, GOLD, { weight: 700 });
+  txtFit('KALYS POS', 270, 660, 54, CREAM, { weight: 800, spacing: 2, alpha: fadeIn(u, 0.4 * d, 0.4 * d + 0.35) });
+  txt('Harga spesial, waktu terbatas', 270, 706, 20, MINT, { weight: 600, alpha: fadeIn(u, 0.58 * d, 0.58 * d + 0.35) });
+  vignette();
+}
+
+function sceneHargaNormal(u, d) {
+  baseBg(); warmGlow(270, 340, 340, 0.2);
+  kicker('HARGA NORMAL', 160, GOLD, fadeIn(u, 0, 0.3));
+  const cp = fadeIn(u, 0.04, 0.34);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 24);
+  fillRR(60, 300, 420, 220, 30, 'rgba(8,45,35,.84)');
+  c.strokeStyle = 'rgba(167,224,188,.3)'; c.lineWidth = 1.5; rr(60, 300, 420, 220, 30); c.stroke();
+  txt('Harga normal', 270, 372, 20, SOFT, { weight: 600 });
+  txtFit('Rp389.000', 270, 468, 78, 380, CREAM, { weight: 800, spacing: -2 });
+  const sp = easeInOut(rng(u, 0.46 * d, 0.46 * d + 0.35));
+  if (sp > 0) {
+    c.strokeStyle = RED; c.lineWidth = 7; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(86, 442); c.lineTo(86 + 368 * sp, 442); c.stroke();
+  }
+  c.restore();
+  txt('Sebelumnya…', 270, 590, 20, SOFT, { weight: 600, alpha: fadeIn(u, 0.12, 0.4) });
+  vignette();
+}
+
+function sceneKiniHanya(u, d) {
+  c.fillStyle = '#041a14'; c.fillRect(0, 0, W, H);
+  photo(img('phone'), 1.14 + 0.02 * (u / d), 0, 30, 0.3, 1);
+  warmGlow(270, 430, 300, 0.26);
+  const p = fadeIn(u, 0.03, 0.32);
+  c.save(); c.globalAlpha *= p; c.translate(0, (1 - p) * 22);
+  txt('Kini,', 270, 396, 42, SOFT, { weight: 600 });
+  txtFit('hanya…', 270, 486, 82, 420, CREAM, { weight: 800, spacing: -2 });
+  c.restore();
+  for (let i = 0; i < 3; i++) {
+    const a = 0.25 + 0.55 * clamp(Math.sin(u * 5 - i * 0.9));
+    c.save(); c.globalAlpha *= a;
+    c.fillStyle = GOLD; c.beginPath(); c.arc(240 + i * 30, 560, 6, 0, 7); c.fill();
+    c.restore();
+  }
+  vignette();
+}
+
+function sceneHargaPromo(u, d) {
+  baseBg();
+  rays(270, 420, 120, 520, 20, u * 0.14, GOLD, 0.09);
+  warmGlow(270, 420, 380, 0.42);
+  const lp = fadeIn(u, 0, 0.25);
+  if (lp > 0) {
+    c.save(); c.globalAlpha *= lp;
+    rr(226, 152, 88, 88, 24); c.clip(); c.drawImage(img('logo'), 226, 152, 88, 88);
+    c.restore();
+  }
+  txt('Harga normal', 270, 292, 16, SOFT, { weight: 600, alpha: fadeIn(u, 0.05, 0.3) });
+  txtFit('Rp389.000', 270, 338, 34, 300, SOFT, { weight: 700, alpha: fadeIn(u, 0.05, 0.3) });
+  const sp = easeInOut(rng(u, 0.12, 0.34));
+  if (sp > 0) {
+    c.strokeStyle = RED; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(184, 327); c.lineTo(184 + 172 * sp, 327); c.stroke();
+  }
+  const pp = back(rng(u, 0.04, 0.42));
+  c.save();
+  c.globalAlpha *= clamp(rng(u, 0.04, 0.24));
+  c.translate(270, 448); c.scale(0.72 + 0.28 * pp, 0.72 + 0.28 * pp);
+  txtFit('Rp159.000', 0, 26, 96, 430, GOLD, { weight: 800, spacing: -3 });
+  c.restore();
+  const hp = fadeIn(u, 0.52 * d, 0.52 * d + 0.32);
+  if (hp > 0) {
+    c.save(); c.globalAlpha *= hp; c.translate(0, (1 - hp) * 16);
+    fillRR(160, 540, 220, 56, 28, 'rgba(167,224,188,.16)');
+    c.strokeStyle = 'rgba(167,224,188,.55)'; c.lineWidth = 1.5; rr(160, 540, 220, 56, 28); c.stroke();
+    txt('Hemat Rp230.000', 270, 576, 21, MINT, { weight: 800 });
+    c.restore();
+  }
+  const fp = fadeIn(u, 0.68 * d, 0.68 * d + 0.32);
+  if (fp > 0) {
+    c.save(); c.globalAlpha *= fp;
+    fillRR(150, 640, 240, 48, 24, GOLD);
+    txt('FLASH SALE', 270, 672, 22, INK, { weight: 800, spacing: 2.5 });
+    c.restore();
+  }
+  vignette();
+}
+
+function sceneBukan(u, d) {
+  baseBg(); warmGlow(270, 320, 330, 0.22);
+  kicker('BUKAN', 160, GOLD, fadeIn(u, 0, 0.3));
+  const rows = [
+    { label: 'Harga bulanan', at: 0.04, cut: 0.34 },
+    { label: 'Biaya tahunan', at: 0.46, cut: 0.72 }
+  ];
+  rows.forEach((r, i) => {
+    const p = fadeIn(u, r.at * d, r.at * d + 0.35);
+    if (p <= 0) return;
+    const y = 320 + i * 130;
+    c.save(); c.globalAlpha *= p; c.translate(0, (1 - p) * 24);
+    fillRR(70, y, 400, 96, 28, 'rgba(8,45,35,.84)');
+    c.strokeStyle = 'rgba(255,248,230,.22)'; c.lineWidth = 1.5; rr(70, y, 400, 96, 28); c.stroke();
+    const c2 = easeInOut(rng(u, r.cut * d, r.cut * d + 0.3));
+    c.save(); c.globalAlpha *= (1 - 0.5 * c2);
+    txtFit(r.label, 110, y + 58, 30, 280, CREAM, { weight: 700, align: 'left' });
+    c.restore();
+    if (c2 > 0) {
+      c.strokeStyle = RED; c.lineWidth = 6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(106, y + 50); c.lineTo(106 + 288 * c2, y + 50); c.stroke();
+      const xp = back(rng(u, r.cut * d + 0.12, r.cut * d + 0.4));
+      c.save();
+      c.globalAlpha *= clamp(rng(u, r.cut * d + 0.12, r.cut * d + 0.3));
+      c.translate(430, y + 48); c.scale(0.6 + 0.4 * xp, 0.6 + 0.4 * xp);
+      c.strokeStyle = RED; c.lineWidth = 7; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-13, -13); c.lineTo(13, 13); c.moveTo(13, -13); c.lineTo(-13, 13); c.stroke();
+      c.restore();
+    }
+    c.restore();
+  });
+  txtFit('Bukan langganan.', 270, 660, 32, 440, MINT, { weight: 800, alpha: fadeIn(u, 0.86 * d, 0.86 * d + 0.3) });
+  vignette();
+}
+
+function sceneSelamanya(u, d) {
+  baseBg();
+  rays(270, 500, 90, 420, 14, -u * 0.08, GOLD, 0.06);
+  warmGlow(270, 480, 360, 0.34);
+  kicker('CUKUP', 150, GOLD, fadeIn(u, 0, 0.28));
+  txtFit('Sekali bayar,', 270, 250, 48, 450, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.03, 0.34) });
+  const at = 0.42 * d;
+  if (u > at) {
+    const p = fadeIn(u, at, at + 0.4);
+    c.save(); c.globalAlpha *= p;
+    const k = 0.8 + 0.2 * back(rng(u, at, at + 0.35));
+    c.translate(270, 430); c.scale(k, k);
+    txt('∞', 0, 34, 190, GOLD, { weight: 700 });
+    c.restore();
+    txtFit('untuk selamanya!', 270, 590, 48, 460, GOLD, { weight: 800, spacing: -1, alpha: p });
+    c.save(); c.globalAlpha *= p;
+    fillRR(160, 630, 220, 52, 26, 'rgba(167,224,188,.14)');
+    c.strokeStyle = 'rgba(167,224,188,.5)'; c.lineWidth = 1.5; rr(160, 630, 220, 52, 26); c.stroke();
+    txt('SEUMUR HIDUP', 270, 664, 19, MINT, { weight: 800, spacing: 2 });
+    c.restore();
+  }
+  vignette();
+}
+
+function sceneUpdate(u, d) {
+  baseBg(); warmGlow(430, 160, 310, 0.24);
+  kicker('TERMASUK', 138, GOLD, fadeIn(u, 0, 0.28));
+  txtFit('Garansi update', 270, 208, 44, 460, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.34) });
+  txtFit('seumur hidup.', 270, 260, 44, 460, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.12, 0.44) });
+  const cp = fadeIn(u, 0.1, 0.36);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 24);
+  fillRR(60, 316, 420, 300, 30, 'rgba(8,45,35,.84)');
+  c.strokeStyle = 'rgba(167,224,188,.28)'; c.lineWidth = 1.5; rr(60, 316, 420, 300, 30); c.stroke();
+  drawCheck(270, 386, 32, MINT, '#041a14');
+  const rows = [
+    { label: 'Update aplikasi seumur hidup', at: 0.16 },
+    { label: 'Tanpa biaya tambahan', at: 0.5 }
+  ];
+  rows.forEach((r, i) => {
+    const p = fadeIn(u, r.at * d, r.at * d + 0.34);
+    if (p <= 0) return;
+    const y = 466 + i * 74;
+    c.save(); c.globalAlpha *= p; c.translate((1 - p) * 26, 0);
+    fillRR(84, y - 34, 372, 60, 20, 'rgba(167,224,188,.1)');
+    drawCheck(112, y - 4, 13, MINT, '#041a14');
+    txtFit(r.label, 136, y + 5, 20, 312, CREAM, { weight: 700, align: 'left' });
+    c.restore();
+  });
+  c.restore();
+  txt('Sekali bayar, update terus jalan.', 270, 690, 18, MINT, { weight: 600, alpha: fadeIn(u, 0.78 * d, 0.78 * d + 0.3) });
+  vignette();
+}
+
+function sceneJangan(u, d) {
+  baseBg(); warmGlow(270, 380, 340, 0.3);
+  kicker('PROMO TERBATAS', 150, GOLD, fadeIn(u, 0, 0.28));
+  const p = fadeIn(u, 0.03, 0.36);
+  if (p > 0) {
+    c.save(); c.globalAlpha *= p;
+    c.translate(270, 330); c.rotate(Math.sin(u * 3.2) * 0.07);
+    fillRR(-64, -64, 128, 128, 34, 'rgba(243,201,105,.12)');
+    c.strokeStyle = 'rgba(243,201,105,.5)'; c.lineWidth = 2; rr(-64, -64, 128, 128, 34); c.stroke();
+    icoHourglass(0, 0, 74, GOLD);
+    c.restore();
+  }
+  txtFit('Jangan lewatkan', 270, 486, 44, 460, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.14, 0.46) });
+  txtFit('kesempatan ini.', 270, 542, 44, 460, GOLD, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.28 * d, 0.28 * d + 0.34) });
+  vignette();
+}
+
+function scenePromo(u, d) {
+  baseBg();
+  rays(270, 400, 120, 480, 16, u * 0.1, GOLD, 0.06);
+  warmGlow(270, 400, 360, 0.36);
+  kicker('HARGA FLASH SALE', 150, GOLD, fadeIn(u, 0, 0.28));
+  txtFit('Dapatkan sebelum', 270, 240, 40, 450, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.32) });
+  txtFit('promo selesai.', 270, 292, 40, 450, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.12, 0.42) });
+  const cp = fadeIn(u, 0.08, 0.36);
+  c.save(); c.globalAlpha *= cp; c.translate(0, (1 - cp) * 24);
+  fillRR(60, 340, 420, 240, 30, 'rgba(8,45,35,.86)');
+  c.strokeStyle = 'rgba(243,201,105,.4)'; c.lineWidth = 1.5; rr(60, 340, 420, 240, 30); c.stroke();
+  txt('Rp389.000', 270, 402, 26, SOFT, { weight: 700 });
+  c.strokeStyle = RED; c.lineWidth = 3; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(198, 393); c.lineTo(342, 393); c.stroke();
+  txtFit('Rp159.000', 270, 488, 84, 360, GOLD, { weight: 800, spacing: -2 });
+  txt('Sekali bayar • Selamanya', 270, 540, 18, MINT, { weight: 700 });
+  c.restore();
+  const bp = fadeIn(u, 0.42 * d, 0.42 * d + 0.3);
+  if (bp > 0) {
+    const pulse = 1 + 0.03 * Math.sin(u * 6);
+    c.save(); c.globalAlpha *= bp; c.translate(270, 680); c.scale(pulse, pulse);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+    fillRR(-160, -34, 320, 68, 34, MINT);
+    c.restore();
+    txt('Dapatkan sekarang', 0, 9, 26, INK, { weight: 800 });
     c.restore();
   }
   vignette();
 }
 
 function sceneCta(u, d) {
-  baseBg();
-  photo(img('pour'), 1.15 + 0.03 * (u / d), 0, -40, 0.34, 1);
-  warmGlow(270, 380, 350, .35);
-  if (u > 0.05) {
-    const lp = back(rng(u, 0.05, 0.5));
-    c.save();
-    c.globalAlpha *= clamp(rng(u, 0.05, 0.25));
-    c.translate(270, 300); c.scale(0.72 + 0.28 * lp, 0.72 + 0.28 * lp);
-    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 44; c.shadowOffsetY = 16;
-    rr(-64, -64, 128, 128, 32); c.clip(); c.drawImage(img('logo'), -64, -64, 128, 128); c.restore();
+  baseBg(); warmGlow(270, 380, 360, 0.34);
+  kicker('CARA ORDER', 140, GOLD, fadeIn(u, 0, 0.28));
+  txtFit('DM sekarang,', 270, 222, 42, 440, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.02, 0.32) });
+  txtFit('atau klik link offer ini.', 270, 274, 34, 460, MINT, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.12, 0.42) });
+  const p1 = fadeIn(u, 0.06, 0.34);
+  if (p1 > 0) {
+    c.save(); c.globalAlpha *= p1; c.translate(0, (1 - p1) * 20);
+    fillRR(110, 350, 320, 90, 28, 'rgba(8,45,35,.86)');
+    c.strokeStyle = 'rgba(167,224,188,.55)'; c.lineWidth = 2; rr(110, 350, 320, 90, 28); c.stroke();
+    icoChat(166, 394, 40, MINT);
+    txt('DM Sekarang', 196, 406, 28, CREAM, { weight: 800, align: 'left' });
     c.restore();
   }
-  txt('KalysPOS', 270, 440, 62, CREAM, { weight: 800, spacing: -2, alpha: fadeIn(u, 0.3, 0.7) });
-  txt('Mudah, Cepat, Terarah', 270, 478, 22, MINT, { weight: 600, alpha: fadeIn(u, 0.45, 0.85) });
-  txt('Coba gratis', 270, 600, 52, CREAM, { weight: 800, spacing: -1, alpha: fadeIn(u, 0.8, 1.15) });
-  if (u > 2.8) {
-    const p2 = back(rng(u, 2.8, 3.25));
-    c.save();
-    c.globalAlpha *= clamp(rng(u, 2.8, 3.05));
-    c.translate(270, 720); c.scale(0.8 + 0.2 * p2, 0.8 + 0.2 * p2);
-    txt('7 HARI', 0, 0, 104, GOLD, { weight: 800, spacing: -3 });
+  txt('atau', 270, 492, 19, SOFT, { weight: 600, alpha: fadeIn(u, 0.16, 0.4) });
+  const p2 = fadeIn(u, 0.12 * d + 0.06, 0.12 * d + 0.4);
+  if (p2 > 0) {
+    const tapAt = 0.55 * d;
+    const press = clamp(rng(u, tapAt, tapAt + 0.12) - rng(u, tapAt + 0.26, tapAt + 0.42));
+    c.save(); c.globalAlpha *= p2; c.translate(270, 580 + (1 - p2) * 22);
+    c.translate(0, -8 * press); c.scale(1 - 0.05 * press, 1 - 0.05 * press);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 26; c.shadowOffsetY = 12;
+    fillRR(-175, -44, 350, 88, 30, GOLD);
+    c.restore();
+    txt('Klik Link Offer', 0, 11, 30, INK, { weight: 800, spacing: -.5 });
+    if (u > tapAt && u < tapAt + 0.7) {
+      c.strokeStyle = 'rgba(243,201,105,.8)'; c.lineWidth = 3;
+      c.beginPath(); c.arc(96, 4, 26 + (u - tapAt) * 150, 0, 7); c.stroke();
+    }
     c.restore();
   }
-  const p3 = fadeIn(u, 4.3, 4.7);
-  if (p3 > 0) {
-    c.save(); c.globalAlpha *= p3; c.translate(0, (1 - p3) * 16);
-    fillRR(160, 766, 220, 64, 32, MINT);
-    txt('lynk.id', 270, 809, 34, INK, { weight: 800, spacing: -.5 });
-    c.restore();
-  }
-  txt('APK Android • Data milik toko • Tanpa langganan', 270, 884, 16, SOFT, { weight: 600, alpha: fadeIn(u, 5.2, 5.7) });
+  txt('Sekarang juga — sebelum promo berakhir.', 270, 706, 18, MINT, { weight: 600, alpha: fadeIn(u, 0.7 * d, 0.7 * d + 0.3) });
   vignette();
 }
 
-const SCENES = { hook: sceneHook, twist: sceneTwist, intro: sceneIntro, kasir: sceneKasir, stok: sceneStok, laba: sceneLaba, owner: sceneOwner, sync: sceneSync, cta: sceneCta };
+function scenePenutup(u, d) {
+  baseBg();
+  photo(img('pour'), 1.12 + 0.02 * (u / d), 0, -30, 0.3, 1);
+  warmGlow(270, 360, 370, 0.32);
+  if (u > 0.02) {
+    const lp = back(rng(u, 0.02, 0.4));
+    c.save(); c.globalAlpha *= clamp(rng(u, 0.02, 0.22)); c.translate(270, 286); c.scale(0.7 + 0.3 * lp, 0.7 + 0.3 * lp);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 44; c.shadowOffsetY = 16;
+    rr(-66, -66, 132, 132, 34); c.clip(); c.drawImage(img('logo'), -66, -66, 132, 132); c.restore();
+    c.restore();
+  }
+  txtFit('KalysPOS', 270, 436, 62, 420, CREAM, { weight: 800, spacing: -2, alpha: fadeIn(u, 0.2, 0.55) });
+  txtFit('Mudah. Cepat. Terarah.', 270, 492, 30, 440, MINT, { weight: 700, alpha: fadeIn(u, 0.3 * d, 0.3 * d + 0.4) });
+  const pp = fadeIn(u, 0.46 * d, 0.46 * d + 0.35);
+  if (pp > 0) {
+    c.save(); c.globalAlpha *= pp; c.translate(0, (1 - pp) * 16);
+    fillRR(100, 560, 340, 58, 29, 'rgba(243,201,105,.14)');
+    c.strokeStyle = 'rgba(243,201,105,.55)'; c.lineWidth = 1.5; rr(100, 560, 340, 58, 29); c.stroke();
+    txt('Flash Sale • Rp159.000 • Sekali bayar', 270, 595, 15, GOLD, { weight: 700 });
+    c.restore();
+  }
+  txt('DM atau klik link offer sekarang.', 270, 690, 20, CREAM, { weight: 700, alpha: fadeIn(u, 0.58 * d, 0.58 * d + 0.3) });
+  txt('Syarat dan ketentuan berlaku.', 270, 800, 15, SOFT, { weight: 600, alpha: fadeIn(u, 0.64 * d, 0.64 * d + 0.3) });
+  vignette();
+}
+
+const SCENES = {
+  hook: sceneHook, bayangkan: sceneBayangkan, satuaplikasi: sceneSatuAplikasi,
+  intro: sceneIntro, android: sceneAndroid,
+  transaksi: sceneTransaksi, stok: sceneStok, hpp: sceneHpp, laporan: sceneLaporan,
+  terintegrasi: sceneTerintegrasi, qrstruk: sceneQrStruk, owner: sceneOwner,
+  offline: sceneOffline, kabar: sceneKabar, flash: sceneFlash,
+  harganormal: sceneHargaNormal, kinihanya: sceneKiniHanya, hargapromo: sceneHargaPromo,
+  bukan: sceneBukan, selamanya: sceneSelamanya, update: sceneUpdate,
+  jangan: sceneJangan, promo: scenePromo, cta: sceneCta, penutup: scenePenutup
+};
+const NO_PILL = ['intro', 'flash', 'harganormal', 'kinihanya', 'hargapromo', 'cta', 'penutup'];
 
 function chrome() {
   c.fillStyle = 'rgba(255,248,230,.12)'; c.fillRect(0, 0, W, 4);
   c.fillStyle = GOLD; c.fillRect(0, 0, W * clamp(TOTAL ? t / TOTAL : 0), 4);
   const i = TL.findIndex(s => t < s.end);
   const id = i < 0 ? '' : TL[i].id;
-  if (id !== 'cta') {
+  if (NO_PILL.indexOf(id) < 0 && id) {
     c.save(); c.globalAlpha *= .92;
     fillRR(20, 22, 116, 30, 15, 'rgba(4,21,14,.62)');
     c.fillStyle = MINT; c.beginPath(); c.arc(36, 37, 4, 0, 7); c.fill();
@@ -513,7 +1091,7 @@ if (!location.search.includes('render=1')) {
   };
   fetch('scenes.json').then(r => r.json()).then(({ scenes }) => {
     let cursor = 0;
-    const tl = scenes.map(s => { const start = cursor; cursor += s.seconds; return { id: s.id, start, end: cursor }; });
+    const tl = scenes.map(s => { const start = cursor; cursor += (s.preview || 4); return { id: s.id, start, end: cursor }; });
     window.initRender(tl);
     drawAt(0.9);
   });

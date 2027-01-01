@@ -23,6 +23,8 @@ CHORDS = [
     (98.00, 146.83, 196.00, 246.94),    # G
 ]
 CHORD_SECONDS = 2.4
+BELLS = {'intro', 'flash', 'hargapromo', 'selamanya', 'cta', 'penutup'}
+IMPACTS = {'flash', 'hargapromo'}
 
 
 def read_voice():
@@ -37,7 +39,7 @@ def main():
     voice = read_voice()
     n = len(voice)
     timeline = json.loads((OUT / 'timeline.json').read_text())
-    starts = {item['start'] for item in timeline}
+    marks = [(float(item['start']), item['id']) for item in timeline]
 
     # deteksi aktivitas suara untuk ducking
     win = 960  # 20 ms
@@ -71,7 +73,7 @@ def main():
         out_r[idx] = voice[idx] + pad * duck * 0.94
 
     # whoosh halus di tiap pergantian adegan
-    for start in starts:
+    for start, _id in marks:
         base = int((start - 0.12) * RATE)
         for j in range(whoosh_len):
             i = base + j
@@ -79,12 +81,14 @@ def main():
                 continue
             x = j / whoosh_len
             env_w = math.sin(math.pi * x) ** 2
-            noise = (rng.random() * 2 - 1) * 0.05 * env_w
+            noise = (rng.random() * 2 - 1) * 0.045 * env_w
             out_l[i] += noise
             out_r[i] += noise * 0.6
-    # ting lembut di tiap pergantian adegan
+    # ting lembut hanya di adegan penting
     bell_len = int(0.9 * RATE)
-    for start in sorted(starts):
+    for start, sid in marks:
+        if sid not in BELLS:
+            continue
         base = int(start * RATE)
         for j in range(bell_len):
             i = base + j
@@ -95,6 +99,21 @@ def main():
             bell += math.sin(2 * math.pi * 1318.5 * x) * math.exp(-x * 8) * 0.022
             out_l[i] += bell
             out_r[i] += bell * 0.82
+    # dentuman rendah saat FLASH SALE dan harga promo muncul
+    thump_len = int(0.9 * RATE)
+    for start, sid in marks:
+        if sid not in IMPACTS:
+            continue
+        base = int(start * RATE)
+        for j in range(thump_len):
+            i = base + j
+            if i < 0 or i >= n:
+                continue
+            x = j / RATE
+            thump = math.sin(2 * math.pi * 52 * x) * math.exp(-x * 6.5) * 0.26
+            thump += (rng.random() * 2 - 1) * math.exp(-x * 22) * 0.09
+            out_l[i] += thump
+            out_r[i] += thump * 0.96
 
     peak = max(max(abs(v) for v in out_l), max(abs(v) for v in out_r), 1e-6)
     gain = min(1.0, 0.92 / peak)
