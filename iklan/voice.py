@@ -75,12 +75,26 @@ def script_tokens(scenes):
     return toks, owner
 
 
-def transcribe(wav_path, prompt):
+def load_pcm(wav_path):
+    """Baca voice.wav (48 kHz mono 16-bit) menjadi array float32 16 kHz.
+
+    Dibaca langsung tanpa decoder PyAV supaya tidak bergantung pada versi av.
+    """
+    import numpy as np
+    with wave.open(str(wav_path), 'rb') as audio:
+        raw = audio.readframes(audio.getnframes())
+    pcm = np.frombuffer(raw, dtype='<i2').astype('float32') / 32768.0
+    usable = len(pcm) - len(pcm) % 3
+    pcm = pcm[:usable].reshape(-1, 3).mean(axis=1)
+    return pcm.astype('float32')
+
+
+def transcribe(audio, prompt):
     """Transkrip per kata dengan penanda waktu; kosong bila Whisper tidak jalan."""
     from faster_whisper import WhisperModel
     model = WhisperModel(MODEL, device='cpu', compute_type='int8')
     segments, _info = model.transcribe(
-        str(wav_path),
+        audio,
         language='id',
         beam_size=5,
         word_timestamps=True,
@@ -225,7 +239,7 @@ def main():
     times = None
     try:
         prompt = ' '.join(scene.get('text', '') for scene in scenes)[:900]
-        heard = transcribe(OUT / 'voice.wav', prompt)
+        heard = transcribe(load_pcm(OUT / 'voice.wav'), prompt)
         matched = match_times(toks, heard)
         usable = sum(1 for item in matched if item is not None)
         say('Kata cocok dengan transkrip: ' + str(usable) + '/' + str(len(toks)))
