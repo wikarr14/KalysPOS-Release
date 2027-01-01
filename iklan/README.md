@@ -59,7 +59,7 @@ Narasi memakai voice-over di `iklan/Voice-Over/` sesuai isian `voice` di `scenes
 
 1. Taruh berkas suara (mp3, wav, atau m4a) di `iklan/Voice-Over/`.
 2. Di `scenes.json`, isi `"voice"` dengan nama berkasnya (boleh satu nama atau daftar berkas yang disambung berurutan), dan `"output"` dengan nama MP4 yang diinginkan.
-3. Sesuaikan `text` tiap adegan dengan yang diucapkan; urutan adegan mengikuti daftar di sana.
+3. Sesuaikan `text` tiap adegan dengan yang diucapkan; urutan adegan mengikuti daftar di sana. Isian `times` (detik akhir tiap adegan) dipakai untuk tempo tetap; kosongkan atau hapus `times` bila ingin waktu dihitung ulang otomatis lewat Whisper. Bila `times` ada tetapi durasi suara berbeda lebih dari 1 detik, Whisper dipakai sebagai cadangan.
 4. Commit lalu push — workflow `Render Iklan` menyusun `iklan_build/voice.wav`, `timeline.json`, musik latar, dan merender MP4 baru.
 
 Bila `"voice"` dikosongkan, semua berkas suara di `Voice-Over/` dipakai berurutan. Bila Whisper gagal atau kata yang cocok terlalu sedikit, waktu adegan dibagi proporsional mengikuti panjang naskah (dicatat di log workflow) sehingga render tetap jalan.

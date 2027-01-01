@@ -244,6 +244,24 @@ def main():
     toks, owner = script_tokens(scenes)
     say('Voice-over: ' + str(len(files)) + ' berkas, ' + format(total, '.2f') + ' detik')
 
+    fixed = config.get('times')
+    if fixed and len(fixed) == len(scenes) and abs(float(fixed[-1]) - total) <= 1.0:
+        prev = 0.0
+        timeline = []
+        for i, scene in enumerate(scenes):
+            end = float(fixed[i])
+            timeline.append({'id': scene['id'], 'start': round(prev, 3), 'end': round(end, 3)})
+            prev = end
+        say('Timeline tetap dari scenes.json (' + str(len(timeline)) + ' adegan).')
+        for item in timeline:
+            say('  ' + item['id'].ljust(14) + format(item['start'], '7.2f') + ' -> ' + format(item['end'], '7.2f'))
+        say('Timeline selesai: ' + format(total, '.2f') + ' detik')
+        (OUT / 'timeline.json').write_text(json.dumps(timeline, indent=1))
+        (OUT / 'report.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
+        return
+    if fixed:
+        say('Isian times tidak cocok dengan durasi suara, memakai Whisper.')
+
     times = None
     try:
         prompt = ' '.join(scene.get('text', '') for scene in scenes)[:900]
