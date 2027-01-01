@@ -185,24 +185,19 @@ function stageBg(time) {
     const g = c.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#08211B'); g.addColorStop(.55, '#04130F'); g.addColorStop(1, '#020B09');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    blob(430 + Math.sin(tt * 0.35) * 40, 190 + Math.cos(tt * 0.3) * 30, 330, 'rgba(185,223,142,.16)');
-    blob(90 + Math.cos(tt * 0.28) * 40, 770 + Math.sin(tt * 0.32) * 30, 350, 'rgba(243,201,105,.09)');
-    c.strokeStyle = 'rgba(185,223,142,.07)'; c.lineWidth = 1.2;
-    for (let i = 1; i <= 3; i++) { c.beginPath(); c.arc(430, 200, 90 * i, 0, 7); c.stroke(); }
-    const v = c.createRadialGradient(W / 2, H * .48, H * .25, W / 2, H * .5, H * .78);
+    blob(420 + Math.sin(tt * 0.35) * 36, 200 + Math.cos(tt * 0.3) * 28, 340, 'rgba(185,223,142,.14)');
+    blob(110 + Math.cos(tt * 0.28) * 36, 770 + Math.sin(tt * 0.32) * 28, 360, 'rgba(243,201,105,.08)');
+    const v = c.createRadialGradient(W / 2, H * .48, H * .25, W / 2, H * .5, H * .8);
     v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)');
     c.fillStyle = v; c.fillRect(0, 0, W, H);
   } else {
     const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#F8F4EA'); g.addColorStop(.6, '#F1EBDC'); g.addColorStop(1, '#EAE1CE');
+    g.addColorStop(0, '#F9F5EC'); g.addColorStop(.6, '#F2ECDE'); g.addColorStop(1, '#EBE3D1');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    blob(440 + Math.sin(tt * 0.3) * 24, 150, 270, 'rgba(214,238,184,.55)');
-    blob(70 + Math.cos(tt * 0.26) * 22, 820, 290, 'rgba(255,255,255,.75)');
-    c.strokeStyle = 'rgba(31,107,74,.10)'; c.lineWidth = 1.5;
-    c.beginPath(); c.arc(480 + Math.sin(tt * 0.3) * 16, 140, 120, 0, 7); c.stroke();
-    c.beginPath(); c.arc(50 + Math.cos(tt * 0.26) * 14, 830, 170, 0, 7); c.stroke();
+    blob(430 + Math.sin(tt * 0.3) * 22, 170, 300, 'rgba(214,238,184,.5)');
+    blob(90 + Math.cos(tt * 0.26) * 20, 800, 320, 'rgba(255,255,255,.7)');
     const v = c.createLinearGradient(0, H * .8, 0, H);
-    v.addColorStop(0, 'rgba(120,95,50,0)'); v.addColorStop(1, 'rgba(120,95,50,.10)');
+    v.addColorStop(0, 'rgba(120,95,50,0)'); v.addColorStop(1, 'rgba(120,95,50,.08)');
     c.fillStyle = v; c.fillRect(0, 0, W, H);
   }
 }
@@ -1025,7 +1020,29 @@ function drawStandby(t) {
     txt('Mudah. Cepat. Terarah.', 270, 568, 14, '#1F6B4A', { weight: 700 });
   }
 }
-function drawStillPhone(t, dm, inDemo) {
+function drawStageInScreen(t, dm, sc) {
+  stageBg();
+  if (sc && !isDemoId(sc.id)) {
+    const a = clamp(rng(t, sc.start, sc.start + 0.2));
+    if (a > 0) {
+      const pp = back(rng(t, sc.start, sc.start + 0.34));
+      c.save();
+      c.globalAlpha *= a;
+      c.translate(270, 470); c.scale(0.92 + 0.08 * pp, 0.92 + 0.08 * pp); c.translate(-270, -470);
+      (SCENES[sc.id] || sceneBeralih)(Math.max(0, t - sc.start), sc.end - sc.start);
+      c.restore();
+    }
+  }
+  if (t >= dm.end) {
+    const edge = rng(t, dm.end, dm.end + 0.4);
+    if (edge < 1) {
+      c.save(); c.globalAlpha *= 1 - easeOut(edge);
+      drawSession(dm.len);
+      c.restore();
+    }
+  }
+}
+function drawStillPhone(t, dm, inDemo, sc) {
   phoneShadow();
   drawPhoneShell();
   c.save();
@@ -1036,20 +1053,12 @@ function drawStillPhone(t, dm, inDemo) {
     drawSession(s2);
     drawPointer(s2);
     if (s2 < 0.32) {
-      c.save(); c.globalAlpha *= 1 - easeOut(rng(s2, 0.02, 0.32));
-      drawStandby(t);
+      c.save(); c.globalAlpha *= 1 - easeOut(rng(s2, 0, 0.32));
+      drawStageInScreen(t, dm, null);
       c.restore();
     }
   } else {
-    drawStandby(t);
-    c.fillStyle = DARK ? 'rgba(3,12,9,.52)' : 'rgba(246,241,231,.72)';
-    c.fillRect(0, 0, W, H);
-    const edge = rng(t, dm.end, dm.end + 0.4);
-    if (edge < 1) {
-      c.save(); c.globalAlpha *= 1 - easeOut(edge);
-      drawSession(dm.len);
-      c.restore();
-    }
+    drawStageInScreen(t, dm, sc);
   }
   c.restore();
   const sh = c.createLinearGradient(PH.sx, PH.sy, PH.sx + PH.sw, PH.sy + PH.sh * .5);
@@ -1573,20 +1582,8 @@ function drawAt(time) {
   let i = TL.findIndex(s2 => t < s2.end); if (i < 0) i = TL.length - 1;
   const sc = TL[i];
   const inDemo = t >= dm.start && t < dm.end;
-  drawStillPhone(t, dm, inDemo);
-  if (inDemo) {
-    drawPops(t - dm.start);
-  } else if (!isDemoId(sc.id)) {
-    const a = clamp(rng(t, sc.start, sc.start + 0.2));
-    if (a > 0) {
-      const pp = back(rng(t, sc.start, sc.start + 0.34));
-      c.save();
-      c.globalAlpha *= a;
-      c.translate(270, 470); c.scale(0.92 + 0.08 * pp, 0.92 + 0.08 * pp); c.translate(-270, -470);
-      (SCENES[sc.id] || sceneBeralih)(Math.max(0, t - sc.start), sc.end - sc.start);
-      c.restore();
-    }
-  }
+  drawStillPhone(t, dm, inDemo, sc);
+  if (inDemo) drawPops(t - dm.start);
   chrome();
 }
 
