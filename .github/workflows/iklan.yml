@@ -18,7 +18,7 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg
-          pip install playwright faster-whisper==1.1.0
+          pip install playwright faster-whisper==1.1.0 requests
           python -m playwright install --with-deps chromium
       - name: Cache model Whisper
         uses: actions/cache@v4
