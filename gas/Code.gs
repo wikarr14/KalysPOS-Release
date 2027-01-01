@@ -12,7 +12,7 @@
  */
 
 var APP_NAME = 'KalysPOS';
-var APP_VERSION = '1.6';
+var APP_VERSION = '1.7';
 var MAX_DEVICES = 3;
 var MAX_PULL = 200;
 var EVENT_RETENTION_DAYS = 730;
@@ -84,7 +84,9 @@ function ensureDatabase_(ss) {
   ensureSheet_(ss, 'Perangkat', ['room', 'device', 'terakhir']);
   ensureSheet_(ss, 'Lisensi', ['waktu', 'serial', 'room', 'device']);
   // Tabel untuk halaman pesanan meja (Order di Table).
-  ensureSheet_(ss, 'Menu', ['room', 'name', 'category', 'price', 'options', 'active', 'stock', 'updatedAt']);
+  ensureSheet_(ss, 'Menu', ['room', 'name', 'category', 'price', 'options', 'active', 'stock', 'updatedAt', 'image']);
+  var menuSheet = ss.getSheetByName('Menu');
+  if (menuSheet.getLastColumn() < 9) menuSheet.getRange(1, 9).setValue('image');
   ensureSheet_(ss, 'Toko', ['room', 'key', 'value', 'updatedAt']);
   ensureSheet_(ss, 'Pesanan', ['id', 'room', 'createdAt', 'updatedAt', 'meja', 'nama', 'metode', 'total', 'status', 'items']);
 }
@@ -169,6 +171,7 @@ function doPost(e) {
     if (action === 'order_status') return handleOrderStatus_(data);
     if (action === 'order_create') return handleOrderCreate_(data);
     if (action === 'qris_upload') return handleQrisUpload_(data);
+    if (action === 'product_photo') return handleProductPhotoUpload_(data);
     if (action === 'summary' || action === 'ack') {
       return json_({ ok: true, synced: 0 });
     }
@@ -523,6 +526,17 @@ function ensureStoreFromHistory_(ss, room) {
     var now = Date.now();
     var shMenu = ss.getSheetByName('Menu');
     var menuRows = sheetRows_(shMenu);
+    // Simpan tautan foto produk yang sudah diunggah sebelum baris disusun ulang.
+    var imageMap = {};
+    for (var old = 0; old < menuRows.length; old++) {
+      if (String(menuRows[old][0]) !== room) continue;
+      var oldName = clean_(menuRows[old][1]);
+      var oldCat = clean_(menuRows[old][2]) || 'Umum';
+      var oldImage = clean_(menuRows[old][8] || '');
+      if (oldName && oldImage) {
+        imageMap[(oldName + '\u0001' + oldCat).toLowerCase()] = oldImage;
+      }
+    }
     for (var r = menuRows.length - 1; r >= 0; r--) {
       if (String(menuRows[r][0]) === room) shMenu.deleteRow(r + 2);
     }
@@ -530,7 +544,7 @@ function ensureStoreFromHistory_(ss, room) {
       var entry = menuMap[menuKeys[n]];
       shMenu.appendRow([
         room, entry.name, entry.category, entry.price, entry.options,
-        String(entry.active), entry.stock, now
+        String(entry.active), entry.stock, now, imageMap[menuKeys[n]] || ''
       ]);
     }
     var shToko = ss.getSheetByName('Toko');
@@ -616,7 +630,8 @@ function readMenuData_(ss, room) {
       category: clean_(rows[i][2]) || 'Umum',
       price: Number(rows[i][3] || 0),
       options: clean_(rows[i][4]),
-      stock: stock > 0 ? stock : 0
+      stock: stock > 0 ? stock : 0,
+      image: clean_(rows[i][8] || '')
     });
   }
   menu.sort(function (a, b) {
@@ -782,6 +797,56 @@ function handleQrisUpload_(data) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     ensureDatabase_(ss);
     upsertToko_(ss, room, 'qrPayUrl', url);
+    return json_({ ok: true, url: url });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+/**
+ * Simpan foto produk dari aplikasi kasir ke Drive toko, lalu tulis tautannya
+ * di kolom image pada tab Menu supaya QR Meja otomatis memakai foto yang sama.
+ */
+function handleProductPhotoUpload_(data) {
+  var room = clean_(data.kode_toko || data.toko || data.room || '');
+  var name = clean_(data.name);
+  var category = clean_(data.category) || 'Umum';
+  var base64 = String(data.image || '');
+  var mime = clean_(data.mime || 'image/jpeg');
+  var remove = data.remove === true || data.remove === 'true';
+  if (!room || !name) return json_({ ok: false, error: 'Data foto produk belum lengkap' });
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    ensureDatabase_(ss);
+    var shMenu = ss.getSheetByName('Menu');
+    var url = '';
+    if (!remove && base64) {
+      var cleanBase64 = base64.replace(/^data:[^;]+;base64,/, '');
+      var slug = (name + '-' + category).replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase().slice(0, 40);
+      var fileName = 'produk-' + room.slice(0, 8) + '-' + slug + '.jpg';
+      var oldFiles = DriveApp.getFilesByName(fileName);
+      while (oldFiles.hasNext()) {
+        try { oldFiles.next().setTrashed(true); } catch (errTrash) {}
+      }
+      var blob = Utilities.newBlob(Utilities.base64Decode(cleanBase64), mime, fileName);
+      var file = DriveApp.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      url = 'https://drive.google.com/uc?export=view&id=' + file.getId();
+    }
+    var rows = sheetRows_(shMenu);
+    var found = -1;
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]) !== room) continue;
+      if (clean_(rows[i][1]).toLowerCase() !== name.toLowerCase()) continue;
+      if ((clean_(rows[i][2]) || 'Umum').toLowerCase() !== category.toLowerCase()) continue;
+      found = i;
+      break;
+    }
+    if (found >= 0) {
+      shMenu.getRange(found + 2, 9).setValue(url);
+    } else if (url) {
+      shMenu.appendRow([room, name, category, 0, '', 'true', 0, Date.now(), url]);
+    }
     return json_({ ok: true, url: url });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });
