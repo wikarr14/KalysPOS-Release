@@ -793,7 +793,7 @@ function handleQrisUpload_(data) {
     var blob = Utilities.newBlob(Utilities.base64Decode(cleanBase64), mime, 'qris-' + room.slice(0, 10) + '.png');
     var file = DriveApp.createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    var url = 'https://drive.google.com/uc?export=view&id=' + file.getId();
+    var url = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w512';
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     ensureDatabase_(ss);
     upsertToko_(ss, room, 'qrPayUrl', url);
@@ -831,7 +831,7 @@ function handleProductPhotoUpload_(data) {
       var blob = Utilities.newBlob(Utilities.base64Decode(cleanBase64), mime, fileName);
       var file = DriveApp.createFile(blob);
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      url = 'https://drive.google.com/uc?export=view&id=' + file.getId();
+      url = 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w512';
     }
     var rows = sheetRows_(shMenu);
     var found = -1;
