@@ -23,8 +23,8 @@ CHORDS = [
     (98.00, 146.83, 196.00, 246.94),    # G
 ]
 CHORD_SECONDS = 2.4
-BELLS = {'intro', 'flash', 'hargapromo', 'selamanya', 'cta', 'penutup'}
-IMPACTS = {'flash', 'hargapromo'}
+BELLS = {'beralih', 'flashsale', 'hargapromo', 'hemat', 'selamanya', 'penutup'}
+IMPACTS = {'flashsale', 'hargapromo', 'hemat'}
 
 
 def read_voice():

@@ -1,61 +1,70 @@
-# Iklan KalysPOS Flash Sale 9:16 — siap unggah Instagram Reels & TikTok
+# Iklan KalysPOS 9:16 — siap unggah Instagram Reels & TikTok
 
 Video vertikal **1080 × 1920, 30 fps, H.264 + AAC 48 kHz stereo**, berbahasa Indonesia, dirender otomatis oleh GitHub Actions setiap folder `iklan/` berubah, lalu diunggah ke rilis `iklan`.
 
 ## Unduh MP4
 
-https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-flashsale.mp4
+Versi aktif — **KalysPOS Enerjik 2** (voice-over "KalysPOS Enerjik 2"):
 
-Versi iklan sebelumnya (45 detik) tetap tersedia di:
+https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-enerjik2.mp4
 
-https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-iklan.mp4
+Versi sebelumnya tetap tersedia di rilis yang sama:
 
-## Alur iklan
+- https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-flashsale.mp4 (flash sale, voice-over Calm & Deep)
+- https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-iklan.mp4 (versi lama 45 detik)
 
-Narasi memakai voice-over yang diunggah ke folder `iklan/Voice-Over/` (bukan suara TTS). Tempo tiap adegan mengikuti suara itu: CI menjalankan Whisper untuk membaca waktu setiap kata, lalu mencocokkannya dengan naskah per adegan di `scenes.json` sehingga pergantian visual jatuh pas di jeda kalimat.
+## Alur iklan Enerjik 2
+
+Narasi memakai voice-over di `iklan/Voice-Over/` sesuai isian `voice` di `scenes.json`. Tempo tiap adegan mengikuti suara itu: CI menjalankan Whisper untuk membaca waktu setiap kata, lalu mencocokkannya dengan naskah per adegan di `scenes.json` sehingga pergantian visual jatuh pas di jeda kalimat.
 
 | Adegan | Narasi |
 | --- | --- |
-| hook | Mengelola usaha... seharusnya tidak serumit itu. |
-| bayangkan | Bayangkan, jika seluruh transaksi, stok bahan baku, harga modal, hingga keuntungan usaha... |
-| satuaplikasi | bisa kamu pantau dalam satu aplikasi. |
-| intro | Perkenalkan... KALYS POS. |
-| android | Satu aplikasi kasir Android, dengan fitur lengkap untuk kafe, warung kopi, restoran, dan toko. |
-| transaksi | Transaksi lebih cepat. |
-| stok | Stok terpotong otomatis. |
+| ramai | Jualan ramai setiap hari, |
+| bingung | tapi pas ditanya untung bersihnya berapa... malah bingung? |
+| stokselisih | Stok bahan sering selisih, |
+| modalmanual | harga modal masih dihitung manual, |
+| rekapmalam | dan tiap malam masih harus rekap penjualan satu per satu. |
+| internetmati | Belum lagi kalau internet mati, kasir malah nggak bisa dipakai! |
+| saatnya | Nah, kalau kamu masih ngalamin semua itu, |
+| beralih | sudah saatnya beralih ke KalysPOS! |
+| praktis | Aplikasi kasir Android yang bikin pengelolaan usaha kamu jadi jauh lebih praktis. |
+| produk | Setiap produk terjual, stok bahan baku otomatis berkurang. |
 | hpp | HPP langsung terhitung. |
-| laporan | Dan laporan keuntungan tersaji secara lengkap. |
-| terintegrasi | Terintegrasi antar perangkat, |
-| qrstruk | dilengkapi QR meja, cetak struk, |
-| owner | serta akses khusus pemilik usaha. |
-| offline | Bahkan, ketika internet mati... bisnis kamu tetap bisa berjalan. |
-| kabar | Dan sekarang... ada kabar menarik untuk kamu. |
-| flash | FLASH SALE KALYS POS! |
-| harganormal | Dari harga normal... tiga ratus delapan puluh sembilan ribu rupiah. |
-| kinihanya | Kini, hanya... |
-| hargapromo | SERATUS LIMA PULUH SEMBILAN RIBU RUPIAH! |
-| bukan | Bukan harga bulanan. Bukan biaya tahunan. |
-| selamanya | Cukup sekali bayar... untuk selamanya! |
-| update | Termasuk garansi update aplikasi seumur hidup, tanpa biaya tambahan. |
-| jangan | Jangan lewatkan kesempatan ini. |
-| promo | Dapatkan sebelum promo selesai. |
-| cta | DM sekarang, atau klik link offer ini. |
-| penutup | KalysPOS. Mudah. Cepat. Terarah. Syarat dan ketentuan berlaku. |
+| pantau | Omzet, pengeluaran, sampai laba bersih, bisa langsung kamu pantau! |
+| sinkron | Bahkan, bisa sinkron beberapa HP, |
+| qrstruk | cetak struk, pakai QR meja, |
+| offline | dan tetap bisa transaksi tanpa internet! |
+| kabarbaik | Dan kabar baiknya, |
+| flashsale | sekarang KalysPOS lagi mengadakan flash sale! |
+| harganormal | Dari harga normal tiga ratus delapan puluh sembilan ribu rupiah... |
+| sekarang | Sekarang, cuma... |
+| hargapromo | Seratus lima puluh sembilan ribu rupiah! |
+| hemat | Hemat dua ratus tiga puluh ribu rupiah! |
+| bukan | Dan ingat, ini bukan harga bulanan, bukan juga tahunan. |
+| selamanya | Cukup sekali bayar, untuk selamanya! |
+| update | Plus, garansi update aplikasi seumur hidup, tanpa biaya tambahan! |
+| jangan | Jangan sampai kelewatan! |
+| promo | Dapatkan KalysPOS sebelum promo selesai! |
+| cta | Langsung DM atau klik link offer ini sekarang! |
+| penutup | KalysPOS. Mudah. Cepat. Terarah. |
+| sk | Syarat dan ketentuan berlaku. |
 
 ## Mengganti voice-over atau naskah
 
-1. Taruh berkas suara (mp3, wav, atau m4a) di `iklan/Voice-Over/`. Satu berkas utuh boleh; beberapa berkas akan disambung berurutan dengan jeda 0,3 detik.
-2. Bila naskahnya berubah, sesuaikan `text` tiap adegan di `scenes.json` agar sama dengan yang diucapkan. Urutan adegan mengikuti daftar di sana.
-3. Commit lalu push — workflow `Render Iklan` menyusun `iklan_build/voice.wav`, `timeline.json`, musik latar, dan merender MP4 baru.
+1. Taruh berkas suara (mp3, wav, atau m4a) di `iklan/Voice-Over/`.
+2. Di `scenes.json`, isi `"voice"` dengan nama berkasnya (boleh satu nama atau daftar berkas yang disambung berurutan), dan `"output"` dengan nama MP4 yang diinginkan.
+3. Sesuaikan `text` tiap adegan dengan yang diucapkan; urutan adegan mengikuti daftar di sana.
+4. Commit lalu push — workflow `Render Iklan` menyusun `iklan_build/voice.wav`, `timeline.json`, musik latar, dan merender MP4 baru.
 
-Bila Whisper gagal atau kata yang cocok terlalu sedikit, waktu adegan dibagi proporsional mengikuti panjang naskah (dicatat di log workflow) sehingga render tetap jalan.
+Bila `"voice"` dikosongkan, semua berkas suara di `Voice-Over/` dipakai berurutan. Bila Whisper gagal atau kata yang cocok terlalu sedikit, waktu adegan dibagi proporsional mengikuti panjang naskah (dicatat di log workflow) sehingga render tetap jalan.
 
 ## Berkas
 
 - `index.html` — animasi kanvas 9:16 (dipakai renderer; bisa diputar tanpa suara lewat tombol Run)
-- `scenes.json` — naskah tiap adegan untuk pencocokan suara + `preview` (perkiraan detik untuk pratinjau tanpa suara)
-- `voice.py` — merapikan volume voice-over dari `Voice-Over/`, menyambungnya, dan menyelaraskan tiap adegan dengan suara lewat Whisper
+- `scenes.json` — berkas suara (`voice`), nama keluaran (`output`), dan naskah tiap adegan untuk pencocokan suara + `preview` (perkiraan detik untuk pratinjau tanpa suara)
+- `voice.py` — merapikan volume voice-over, menyambungnya, dan menyelaraskan tiap adegan dengan suara lewat Whisper
 - `audio.py` — musik latar orisinal + ducking + efek transisi, ting, dan dentuman di adegan promo
 - `render.py` — tangkap 30 bingkai/detik lewat Chromium
+- `check.py` — uji sintaks JavaScript dan gambar semua adegan sekilas sebelum render
 - `Voice-Over/` — berkas narasi dari pemilik toko
 - `assets/` — foto latar kafe dari Coverr (lisensi komersial bebas, tanpa atribusi wajib)

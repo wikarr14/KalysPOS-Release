@@ -28,7 +28,15 @@ MODEL = 'small'
 EXTS = ('.mp3', '.wav', '.m4a', '.aac', '.ogg', '.flac')
 
 
-def voice_files():
+def voice_files(config):
+    chosen = config.get('voice')
+    if chosen:
+        names = chosen if isinstance(chosen, list) else [chosen]
+        files = [HERE / name for name in names]
+        missing = [name for name, item in zip(names, files) if not item.is_file()]
+        if missing:
+            raise SystemExit('Berkas voice-over tidak ada: ' + ', '.join(missing))
+        return files
     files = sorted(
         p for p in VOICE_DIR.iterdir()
         if p.is_file() and p.suffix.lower() in EXTS and not p.name.startswith('.')
@@ -231,7 +239,7 @@ def main():
 
     config = json.loads((HERE / 'scenes.json').read_text(encoding='utf-8'))
     scenes = config['scenes']
-    files = voice_files()
+    files = voice_files(config)
     total = build_voice(files)
     toks, owner = script_tokens(scenes)
     say('Voice-over: ' + str(len(files)) + ' berkas, ' + format(total, '.2f') + ' detik')

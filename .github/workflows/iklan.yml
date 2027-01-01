@@ -34,20 +34,24 @@ jobs:
           python iklan/voice.py
           python iklan/audio.py
           python iklan/render.py
+      - name: Nama berkas keluaran
+        run: |
+          NAME=$(python -c "import json; print(json.load(open('iklan/scenes.json', encoding='utf-8')).get('output', 'kalyspos-iklan.mp4'))")
+          echo "OUT_NAME=$NAME" >> "$GITHUB_ENV"
       - name: Gabung MP4 9:16 (H.264 + AAC)
         run: |
           ffmpeg -y -loglevel error -nostats -framerate 30 -i iklan_build/frames/frame_%05d.jpg -i iklan_build/mix.wav \
             -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.1 \
             -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
             -c:a aac -b:a 256k -ar 48000 -ac 2 \
-            -movflags +faststart -shortest iklan_build/kalyspos-flashsale.mp4
-          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 iklan_build/kalyspos-flashsale.mp4
+            -movflags +faststart -shortest "iklan_build/$OUT_NAME"
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "iklan_build/$OUT_NAME"
       - name: Terbitkan ke Rilis
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view iklan >/dev/null 2>&1 || gh release create iklan --title 'Iklan KalysPOS' --notes 'KalysPOS • 1080 × 1920 • Bahasa Indonesia'
-          gh release upload iklan iklan_build/kalyspos-flashsale.mp4 iklan_build/mix.wav --clobber
+          gh release upload iklan "iklan_build/$OUT_NAME" iklan_build/mix.wav --clobber
       - name: Ringkasan adegan
         if: always()
         run: cat iklan_build/report.txt || true
