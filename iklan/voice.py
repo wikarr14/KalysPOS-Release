@@ -12,6 +12,7 @@ import difflib
 import json
 import re
 import subprocess
+import traceback
 import wave
 from pathlib import Path
 
@@ -208,12 +209,18 @@ def build_timeline(scenes, spans, total):
 
 def main():
     OUT.mkdir(exist_ok=True)
+    report = []
+
+    def say(line):
+        print(line, flush=True)
+        report.append(line)
+
     config = json.loads((HERE / 'scenes.json').read_text(encoding='utf-8'))
     scenes = config['scenes']
     files = voice_files()
     total = build_voice(files)
     toks, owner = script_tokens(scenes)
-    print('Voice-over: ' + str(len(files)) + ' berkas, ' + format(total, '.2f') + ' detik', flush=True)
+    say('Voice-over: ' + str(len(files)) + ' berkas, ' + format(total, '.2f') + ' detik')
 
     times = None
     try:
@@ -221,22 +228,24 @@ def main():
         heard = transcribe(OUT / 'voice.wav', prompt)
         matched = match_times(toks, heard)
         usable = sum(1 for item in matched if item is not None)
-        print('Kata cocok dengan transkrip: ' + str(usable) + '/' + str(len(toks)), flush=True)
+        say('Kata cocok dengan transkrip: ' + str(usable) + '/' + str(len(toks)))
         if usable >= max(4, len(toks) // 5):
             times = sanitize(fill_times(matched, toks, LEAD, total - TAIL))
     except Exception as error:  # Whisper opsional; tetap lanjut dengan perkiraan
-        print('Peringatan transkripsi: ' + str(error), flush=True)
+        say('Peringatan transkripsi: ' + repr(error))
+        report.append(traceback.format_exc())
 
     if times is None:
-        print('Waktu adegan dibagi proporsional (tanpa Whisper).', flush=True)
+        say('Waktu adegan dibagi proporsional (tanpa Whisper).')
         times = sanitize(fill_times([None] * len(toks), toks, LEAD, total - TAIL))
 
     spans = scene_spans(times, owner, len(scenes))
     timeline = build_timeline(scenes, spans, total)
     (OUT / 'timeline.json').write_text(json.dumps(timeline, indent=1))
     for item in timeline:
-        print('  ' + item['id'].ljust(14) + format(item['start'], '7.2f') + ' -> ' + format(item['end'], '7.2f'), flush=True)
-    print('Timeline selesai: ' + format(total, '.2f') + ' detik', flush=True)
+        say('  ' + item['id'].ljust(14) + format(item['start'], '7.2f') + ' -> ' + format(item['end'], '7.2f'))
+    say('Timeline selesai: ' + format(total, '.2f') + ' detik')
+    (OUT / 'report.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

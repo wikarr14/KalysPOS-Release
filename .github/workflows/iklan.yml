@@ -36,7 +36,7 @@ jobs:
           python iklan/render.py
       - name: Gabung MP4 9:16 (H.264 + AAC)
         run: |
-          ffmpeg -y -framerate 30 -i iklan_build/frames/frame_%05d.jpg -i iklan_build/mix.wav \
+          ffmpeg -y -loglevel error -nostats -framerate 30 -i iklan_build/frames/frame_%05d.jpg -i iklan_build/mix.wav \
             -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.1 \
             -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
             -c:a aac -b:a 256k -ar 48000 -ac 2 \
@@ -48,3 +48,6 @@ jobs:
         run: |
           gh release view iklan >/dev/null 2>&1 || gh release create iklan --title 'Iklan KalysPOS' --notes 'KalysPOS • 1080 × 1920 • Bahasa Indonesia'
           gh release upload iklan iklan_build/kalyspos-flashsale.mp4 iklan_build/mix.wav --clobber
+      - name: Ringkasan adegan
+        if: always()
+        run: cat iklan_build/report.txt || true
