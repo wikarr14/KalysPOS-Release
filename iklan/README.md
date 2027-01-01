@@ -4,16 +4,19 @@ Video vertikal **1080 × 1920, 30 fps, H.264 + AAC 48 kHz stereo**, berbahasa In
 
 ## Unduh MP4
 
-Versi aktif — **KalysPOS Enerjik 2** (voice-over "KalysPOS Enerjik 2"):
+Versi aktif — **KalysPOS Enerjik 2 • demo aplikasi** (voice-over "KalysPOS Enerjik 2", layar aplikasi diperagakan):
 
-https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-enerjik2.mp4
+https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-demo.mp4
 
 Versi sebelumnya tetap tersedia di rilis yang sama:
 
+- https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-enerjik2.mp4 (Enerjik 2, kartu animasi)
 - https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-flashsale.mp4 (flash sale, voice-over Calm & Deep)
 - https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-iklan.mp4 (versi lama 45 detik)
 
-## Alur iklan Enerjik 2
+## Alur iklan demo aplikasi (Enerjik 2)
+
+Pembuka memakai kartu keluhan seperti versi Enerjik 2 sebelumnya. Mulai adegan "Aplikasi kasir Android", layar KalysPOS diperagakan mengikuti tampilan aslinya — beranda ringkasan, kasir dengan ketukan produk, stok bahan yang turun otomatis, resep & HPP, laporan bisnis, sinkronisasi cloud antar HP, struk & QR meja, serta transaksi mode offline — lengkap dengan penanda sentuhan. Bagian flash sale kembali memakai kartu promo.
 
 Narasi memakai voice-over di `iklan/Voice-Over/` sesuai isian `voice` di `scenes.json`. Tempo tiap adegan mengikuti suara itu: CI menjalankan Whisper untuk membaca waktu setiap kata, lalu mencocokkannya dengan naskah per adegan di `scenes.json` sehingga pergantian visual jatuh pas di jeda kalimat.
 
