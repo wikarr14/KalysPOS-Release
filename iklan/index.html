@@ -971,6 +971,99 @@ function drawDevice(s, enter) {
   fillRR(PH.x + PH.w - 2, 380, 6, 44, 3, DARK ? '#2C3D37' : '#E4DACA');
   c.restore();
 }
+function phoneShadow() {
+  c.save();
+  if (DARK) {
+    const g = c.createRadialGradient(270, 490, 60, 270, 490, 430);
+    g.addColorStop(0, 'rgba(185,223,142,.18)'); g.addColorStop(1, 'rgba(185,223,142,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  } else {
+    c.fillStyle = 'rgba(120,95,50,.18)'; c.beginPath(); c.ellipse(270, 894, 186, 15, 0, 0, 7); c.fill();
+  }
+  c.restore();
+}
+function drawPhoneShell() {
+  if (DARK) {
+    const g = c.createLinearGradient(PH.x, PH.y, PH.x + PH.w, PH.y + PH.h);
+    g.addColorStop(0, '#2C3D37'); g.addColorStop(.5, '#131E1A'); g.addColorStop(1, '#25342F');
+    c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 46; c.shadowOffsetY = 22;
+    fillRR(PH.x, PH.y, PH.w, PH.h, PH.r, g); c.restore();
+    c.strokeStyle = 'rgba(185,223,142,.35)'; c.lineWidth = 2; rr(PH.x, PH.y, PH.w, PH.h, PH.r); c.stroke();
+    fillRR(PH.x + 8, PH.y + 8, PH.w - 16, PH.h - 16, 50, '#040C09');
+  } else {
+    const g = c.createLinearGradient(PH.x, PH.y, PH.x + PH.w, PH.y + PH.h);
+    g.addColorStop(0, '#FFFFFF'); g.addColorStop(.55, '#F5EFE2'); g.addColorStop(1, '#EBE2D0');
+    c.save(); c.shadowColor = 'rgba(110,85,40,.32)'; c.shadowBlur = 38; c.shadowOffsetY = 18;
+    fillRR(PH.x, PH.y, PH.w, PH.h, PH.r, g); c.restore();
+    c.strokeStyle = 'rgba(20,36,28,.16)'; c.lineWidth = 2; rr(PH.x, PH.y, PH.w, PH.h, PH.r); c.stroke();
+    fillRR(PH.x + 8, PH.y + 8, PH.w - 16, PH.h - 16, 50, '#FFFFFF');
+  }
+}
+function drawStandby(t) {
+  const pulse = 0.5 + 0.5 * Math.sin(t * 1.1);
+  if (DARK) {
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0B3126'); g.addColorStop(.55, '#061C16'); g.addColorStop(1, '#03100C');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    blob(270, 430, 250 + pulse * 26, 'rgba(185,223,142,' + (0.10 + 0.05 * pulse) + ')');
+    c.save(); c.translate(270, 420);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 26; c.shadowOffsetY = 8;
+    rr(-52, -52, 104, 104, 28); c.clip(); c.drawImage(img('logo'), -52, -52, 104, 104); c.restore();
+    c.restore();
+    txt('KalysPOS', 270, 536, 32, '#F2F8F1', { weight: 800, spacing: -.8 });
+    txt('Mudah. Cepat. Terarah.', 270, 568, 14, 'rgba(185,223,142,.9)', { weight: 700 });
+  } else {
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FBF8F1'); g.addColorStop(1, '#F0E9D8');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    blob(270, 430, 240 + pulse * 24, 'rgba(214,238,184,' + (0.45 + 0.15 * pulse) + ')');
+    c.save(); c.translate(270, 420);
+    c.save(); c.shadowColor = 'rgba(90,70,30,.25)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
+    rr(-52, -52, 104, 104, 28); c.clip(); c.drawImage(img('logo'), -52, -52, 104, 104); c.restore();
+    c.restore();
+    txt('KalysPOS', 270, 536, 32, '#14241C', { weight: 800, spacing: -.8 });
+    txt('Mudah. Cepat. Terarah.', 270, 568, 14, '#1F6B4A', { weight: 700 });
+  }
+}
+function drawStillPhone(t, dm, inDemo) {
+  phoneShadow();
+  drawPhoneShell();
+  c.save();
+  rr(PH.sx, PH.sy, PH.sw, PH.sh, PH.sr); c.clip();
+  c.save(); c.translate(PH.sx, PH.sy); c.scale(PH.sw / 540, PH.sw / 540);
+  if (inDemo) {
+    const s2 = t - dm.start;
+    drawSession(s2);
+    drawPointer(s2);
+    if (s2 < 0.32) {
+      c.save(); c.globalAlpha *= 1 - easeOut(rng(s2, 0.02, 0.32));
+      drawStandby(t);
+      c.restore();
+    }
+  } else {
+    drawStandby(t);
+    c.fillStyle = DARK ? 'rgba(3,12,9,.52)' : 'rgba(246,241,231,.72)';
+    c.fillRect(0, 0, W, H);
+    const edge = rng(t, dm.end, dm.end + 0.4);
+    if (edge < 1) {
+      c.save(); c.globalAlpha *= 1 - easeOut(edge);
+      drawSession(dm.len);
+      c.restore();
+    }
+  }
+  c.restore();
+  const sh = c.createLinearGradient(PH.sx, PH.sy, PH.sx + PH.sw, PH.sy + PH.sh * .5);
+  sh.addColorStop(0, DARK ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.22)');
+  sh.addColorStop(.35, 'rgba(255,255,255,0)');
+  c.fillStyle = sh; c.fillRect(PH.sx, PH.sy, PH.sw, PH.sh);
+  c.restore();
+  c.fillStyle = DARK ? '#02060A' : '#202B26';
+  c.beginPath(); c.arc(270, PH.sy + 26, 6.5, 0, 7); c.fill();
+  c.fillStyle = 'rgba(130,170,158,.4)';
+  c.beginPath(); c.arc(268, PH.sy + 24, 2, 0, 7); c.fill();
+  fillRR(PH.x + PH.w - 2, 300, 6, 64, 3, DARK ? '#2C3D37' : '#E4DACA');
+  fillRR(PH.x + PH.w - 2, 380, 6, 44, 3, DARK ? '#2C3D37' : '#E4DACA');
+}
 const POPS = [
   [4.95, 5.42, 'l', '+1 Kopi susu', 'Rp24.000'],
   [5.40, 5.86, 'r', '+1 Croissant', 'Rp18.000'],
@@ -1019,7 +1112,6 @@ function drawPops(s) {
 function demoFrame(time) {
   const dm = demoInit();
   const s = clamp(time - dm.start, 0, dm.len);
-  stageBg();
   const cam = camAt(s);
   const enter = back(rng(s, 0.0, 0.62));
   c.save();
@@ -1031,7 +1123,6 @@ function demoFrame(time) {
 
 /* ---------- ADEGAN KARTU ---------- */
 function sceneRamai(u, d) {
-  stageBg();
   klabel('SETIAP HARI', 150, PAL.accent, fadeIn(u, 0, 0.3));
   const p1 = fadeIn(u, 0.03, 0.36);
   c.save(); c.globalAlpha *= p1;
@@ -1043,7 +1134,6 @@ function sceneRamai(u, d) {
   big('Omzet naik terus.', 704, 22, PAL.muted, { weight: 700, alpha: fadeIn(u, 0.3 * d, 0.3 * d + 0.4) });
 }
 function sceneBingung(u, d) {
-  stageBg();
   klabel('PERTANYAAN OWNER', 150, PAL.danger, fadeIn(u, 0, 0.3));
   big('Untung bersihnya', 330, 40, PAL.muted, { weight: 700, alpha: fadeIn(u, 0.03, 0.34) });
   big('berapa?', 412, 72, PAL.ink, { alpha: fadeIn(u, 0.06, 0.36) });
@@ -1059,7 +1149,6 @@ function sceneBingung(u, d) {
   txt('?', 452, 806, 150, DARK ? 'rgba(255,154,122,.14)' : 'rgba(192,69,63,.12)', { weight: 800 });
 }
 function sceneStokSelisih(u, d) {
-  stageBg();
   klabel('KELUHAN', 150, PAL.danger, fadeIn(u, 0, 0.26));
   big('Stok sering', 232, 52, PAL.ink, { alpha: fadeIn(u, 0.02, 0.3) });
   big('selisih.', 296, 52, PAL.accent, { alpha: fadeIn(u, 0.08, 0.36) });
@@ -1075,7 +1164,6 @@ function sceneStokSelisih(u, d) {
   big('Selisih 36 g, nggak ketahuan.', 664, 20, PAL.danger, { weight: 700, alpha: fadeIn(u, 0.5 * d, 0.5 * d + 0.3) });
 }
 function sceneModalManual(u, d) {
-  stageBg();
   klabel('KELUHAN', 150, PAL.danger, fadeIn(u, 0, 0.26));
   big('Harga modal', 232, 48, PAL.ink, { alpha: fadeIn(u, 0.02, 0.3) });
   big('dihitung manual.', 290, 46, PAL.accent, { alpha: fadeIn(u, 0.08, 0.36) });
@@ -1093,7 +1181,6 @@ function sceneModalManual(u, d) {
   big('Lambat, capek, gampang salah.', 664, 20, PAL.danger, { weight: 700, alpha: fadeIn(u, 0.5 * d, 0.5 * d + 0.3) });
 }
 function sceneRekapMalam(u, d) {
-  stageBg();
   klabel('KELUHAN', 150, PAL.danger, fadeIn(u, 0, 0.26));
   big('Tiap malam', 232, 48, PAL.ink, { alpha: fadeIn(u, 0.02, 0.3) });
   big('rekap satu per satu.', 288, 42, PAL.accent, { alpha: fadeIn(u, 0.08, 0.36) });
@@ -1117,7 +1204,6 @@ function sceneRekapMalam(u, d) {
   big('Satu per satu…', 706, 24, PAL.danger, { weight: 800, alpha: fadeIn(u, 0.62 * d, 0.62 * d + 0.3) });
 }
 function sceneInternetMati(u, d) {
-  stageBg();
   klabel('BELUM LAGI', 150, PAL.danger, fadeIn(u, 0, 0.3));
   const cut = 0.44 * d;
   if (u < cut + 0.14) {
@@ -1142,7 +1228,6 @@ function sceneInternetMati(u, d) {
   }
 }
 function sceneSaatnya(u, d) {
-  stageBg();
   klabel('NAH…', 150, PAL.accent2, fadeIn(u, 0, 0.28));
   big('Masih ngalamin', 232, 46, PAL.ink, { alpha: fadeIn(u, 0.02, 0.32) });
   big('semua itu?', 288, 46, PAL.danger, { alpha: fadeIn(u, 0.1, 0.4) });
@@ -1161,7 +1246,6 @@ function sceneSaatnya(u, d) {
   });
 }
 function sceneBeralih(u, d) {
-  stageBg();
   rays(270, 356, 100, 300, 18, u * 0.14, DARK ? '#B9DF8E' : '#1F6B4A', DARK ? 0.07 : 0.08);
   klabel('SAATNYA', 150, PAL.accent, fadeIn(u, 0, 0.24));
   if (u > 0.03) {
@@ -1176,7 +1260,6 @@ function sceneBeralih(u, d) {
   big('KalysPOS', 640, 76, PAL.ink, { spacing: -2, alpha: fadeIn(u, 0.28, 0.64) });
 }
 function sceneKabarBaik(u, d) {
-  stageBg();
   klabel('KABAR BAIK', 150, PAL.accent, fadeIn(u, 0, 0.28));
   const p1 = fadeIn(u, 0.02, 0.34);
   if (p1 > 0) {
@@ -1195,7 +1278,6 @@ function sceneKabarBaik(u, d) {
   big('Kabar baiknya…', 560, 46, PAL.ink, { alpha: fadeIn(u, 0.12, 0.44) });
 }
 function sceneFlash(u, d) {
-  stageBg();
   const p1 = back(rng(u, 0.02, 0.42));
   c.save(); c.globalAlpha *= clamp(rng(u, 0.02, 0.2));
   c.translate(AL, 342); c.scale(0.74 + 0.26 * p1, 0.74 + 0.26 * p1);
@@ -1206,7 +1288,6 @@ function sceneFlash(u, d) {
   big('Harga spesial, waktu terbatas.', 640, 22, PAL.muted, { weight: 700, alpha: fadeIn(u, 0.58 * d, 0.58 * d + 0.34) });
 }
 function sceneHargaNormal(u, d) {
-  stageBg();
   klabel('HARGA NORMAL', 150, PAL.accent2, fadeIn(u, 0, 0.3));
   const p = fadeIn(u, 0.04, 0.36);
   c.save(); c.globalAlpha *= p; c.translate(0, (1 - p) * 24);
@@ -1221,7 +1302,6 @@ function sceneHargaNormal(u, d) {
   big('Sebelumnya…', 520, 22, PAL.muted, { weight: 600, alpha: fadeIn(u, 0.12, 0.4) });
 }
 function sceneSekarang(u, d) {
-  stageBg();
   const p = fadeIn(u, 0.03, 0.3);
   c.save(); c.globalAlpha *= p; c.translate(0, (1 - p) * 22);
   big('Sekarang,', 380, 40, PAL.muted, { weight: 700 });
@@ -1235,7 +1315,6 @@ function sceneSekarang(u, d) {
   }
 }
 function sceneHargaPromo(u, d) {
-  stageBg();
   const ring = easeOut(rng(u, 0.02, 0.5));
   c.save(); c.globalAlpha *= 0.5 * (1 - ring);
   c.strokeStyle = PAL.accent; c.lineWidth = 2;
@@ -1258,7 +1337,6 @@ function sceneHargaPromo(u, d) {
   big('Dari Rp389.000', 636, 22, PAL.muted, { weight: 600, alpha: fadeIn(u, 0.62 * d, 0.62 * d + 0.3) });
 }
 function sceneHemat(u, d) {
-  stageBg();
   klabel('HEMAT', 150, PAL.accent, fadeIn(u, 0, 0.26));
   big('Hemat', 236, 42, PAL.muted, { weight: 700, alpha: fadeIn(u, 0.03, 0.32) });
   const pp = back(rng(u, 0.06, 0.44));
@@ -1280,7 +1358,6 @@ function sceneHemat(u, d) {
   big('Selisihnya buat kamu.', 706, 22, PAL.accent, { weight: 700, alpha: fadeIn(u, 0.68 * d, 0.68 * d + 0.3) });
 }
 function sceneBukan(u, d) {
-  stageBg();
   klabel('INGAT', 150, PAL.accent2, fadeIn(u, 0, 0.3));
   const rows = [
     { label: 'Harga bulanan', at: 0.1, cut: 0.34 },
@@ -1313,7 +1390,6 @@ function sceneBukan(u, d) {
   big('Bukan langganan.', 660, 32, PAL.accent, { alpha: fadeIn(u, 0.86 * d, 0.86 * d + 0.3) });
 }
 function sceneSelamanya(u, d) {
-  stageBg();
   klabel('CUKUP', 150, PAL.accent, fadeIn(u, 0, 0.28));
   big('Sekali bayar,', 260, 46, PAL.ink, { alpha: fadeIn(u, 0.03, 0.34) });
   const at = 0.42 * d;
@@ -1334,7 +1410,6 @@ function sceneSelamanya(u, d) {
   }
 }
 function sceneUpdate(u, d) {
-  stageBg();
   klabel('PLUS', 150, PAL.accent, fadeIn(u, 0, 0.28));
   big('Garansi update', 240, 46, PAL.ink, { alpha: fadeIn(u, 0.02, 0.34) });
   big('seumur hidup.', 296, 46, PAL.accent, { alpha: fadeIn(u, 0.12, 0.44) });
@@ -1360,7 +1435,6 @@ function sceneUpdate(u, d) {
   big('Sekali bayar, update terus jalan.', 700, 22, PAL.muted, { weight: 700, alpha: fadeIn(u, 0.78 * d, 0.78 * d + 0.3) });
 }
 function sceneJangan(u, d) {
-  stageBg();
   klabel('PROMO TERBATAS', 150, PAL.accent2, fadeIn(u, 0, 0.28));
   const p = fadeIn(u, 0.03, 0.36);
   if (p > 0) {
@@ -1374,7 +1448,6 @@ function sceneJangan(u, d) {
   big('kelewatan!', 578, 46, PAL.accent, { alpha: fadeIn(u, 0.28 * d, 0.28 * d + 0.34) });
 }
 function scenePromo(u, d) {
-  stageBg();
   klabel('HARGA FLASH SALE', 150, PAL.accent2, fadeIn(u, 0, 0.28));
   big('Dapatkan sebelum', 240, 42, PAL.ink, { alpha: fadeIn(u, 0.02, 0.32) });
   big('promo selesai.', 294, 42, PAL.accent, { alpha: fadeIn(u, 0.12, 0.42) });
@@ -1397,7 +1470,6 @@ function scenePromo(u, d) {
   }
 }
 function sceneCta(u, d) {
-  stageBg();
   klabel('CARA ORDER', 150, PAL.accent, fadeIn(u, 0, 0.28));
   big('DM atau klik', 236, 44, PAL.ink, { alpha: fadeIn(u, 0.02, 0.32) });
   big('link offer ini!', 292, 44, PAL.accent, { alpha: fadeIn(u, 0.12, 0.42) });
@@ -1429,7 +1501,6 @@ function sceneCta(u, d) {
   big('Sekarang juga — sebelum promo berakhir.', 724, 20, PAL.muted, { weight: 700, alpha: fadeIn(u, 0.7 * d, 0.7 * d + 0.3) });
 }
 function scenePenutup(u, d) {
-  stageBg();
   rays(270, 300, 90, 280, 16, u * 0.1, DARK ? '#B9DF8E' : '#1F6B4A', 0.06);
   if (u > 0.02) {
     const lp = back(rng(u, 0.02, 0.4));
@@ -1451,7 +1522,6 @@ function scenePenutup(u, d) {
   big('DM atau klik link offer sekarang.', 690, 20, PAL.ink, { weight: 700, alpha: fadeIn(u, 0.48, 0.8) });
 }
 function sceneSk(u, d) {
-  stageBg();
   if (u > 0.01) {
     c.save(); c.globalAlpha *= clamp(rng(u, 0.01, 0.18));
     c.translate(270, 246); c.scale(0.9, 0.9);
@@ -1492,41 +1562,30 @@ const NO_PILL = ['beralih', 'praktis', 'produk', 'hpp', 'pantau', 'sinkron', 'qr
 function chrome() {
   c.fillStyle = DARK ? 'rgba(255,248,230,.12)' : 'rgba(20,36,28,.1)'; c.fillRect(0, 0, W, 4);
   c.fillStyle = DARK ? '#f3c969' : '#1F6B4A'; c.fillRect(0, 0, W * clamp(TOTAL ? t / TOTAL : 0), 4);
-  const i = TL.findIndex(s => t < s.end);
-  const id = i < 0 ? '' : TL[i].id;
-  if (NO_PILL.indexOf(id) < 0 && id) {
-    c.save(); c.globalAlpha *= .92;
-    fillRR(20, 22, 116, 30, 15, DARK ? 'rgba(4,21,14,.62)' : 'rgba(255,255,255,.9)');
-    c.fillStyle = DARK ? '#a7e0bc' : '#1F6B4A'; c.beginPath(); c.arc(36, 37, 4, 0, 7); c.fill();
-    txt('KalysPOS', 88, 42, 14, DARK ? '#fff8e6' : '#14241C', { weight: 800, spacing: -.2 });
-    c.restore();
-  }
 }
 
 function drawAt(time) {
   t = clamp(time, 0, TOTAL);
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.clearRect(0, 0, W, H);
-  let i = TL.findIndex(s => t < s.end); if (i < 0) i = TL.length - 1;
+  stageBg();
+  const dm = demoInit();
+  let i = TL.findIndex(s2 => t < s2.end); if (i < 0) i = TL.length - 1;
   const sc = TL[i];
-  if (isDemoId(sc.id)) {
-    demoFrame(t);
-  } else {
-    const u = Math.max(0, t - sc.start);
-    (SCENES[sc.id] || sceneBeralih)(u, sc.end - sc.start);
-  }
-  const rem = sc.end - t;
-  const nx = TL[i + 1];
-  if (nx && rem < 0.26 && !(isDemoId(sc.id) && isDemoId(nx.id))) {
-    const p = easeInOut((0.26 - rem) / 0.26);
-    const h = p * H;
-    c.save();
-    c.beginPath(); c.rect(0, H - h, W, h); c.clip();
-    c.translate(0, H - h);
-    if (isDemoId(nx.id)) demoFrame(nx.start + 0.05);
-    else (SCENES[nx.id] || sceneBeralih)(0.001, nx.end - nx.start);
-    c.restore();
-    c.fillStyle = DARK ? 'rgba(243,201,105,.7)' : 'rgba(31,107,74,.5)'; c.fillRect(0, H - h - 2, W, 3);
+  const inDemo = t >= dm.start && t < dm.end;
+  drawStillPhone(t, dm, inDemo);
+  if (inDemo) {
+    drawPops(t - dm.start);
+  } else if (!isDemoId(sc.id)) {
+    const a = clamp(rng(t, sc.start, sc.start + 0.2));
+    if (a > 0) {
+      const pp = back(rng(t, sc.start, sc.start + 0.34));
+      c.save();
+      c.globalAlpha *= a;
+      c.translate(270, 470); c.scale(0.92 + 0.08 * pp, 0.92 + 0.08 * pp); c.translate(-270, -470);
+      (SCENES[sc.id] || sceneBeralih)(Math.max(0, t - sc.start), sc.end - sc.start);
+      c.restore();
+    }
   }
   chrome();
 }

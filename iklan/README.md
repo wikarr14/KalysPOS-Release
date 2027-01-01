@@ -21,7 +21,7 @@ Versi sebelumnya tetap tersedia di rilis yang sama:
 
 ## Alur dan gaya video
 
-Pembuka keluhan dan bagian flash sale memakai kartu tipografi baru tanpa foto latar. Di antaranya, seluruh adegan fitur digambar sebagai satu sesi memakai aplikasi tanpa potongan di dalam HP yang mengambang: aplikasi muncul dengan pegas, kamera mendekat saat aksi penting, kartu info popping keluar dari layar HP, dan penunjuk sentuh mengalir dari satu ketukan ke ketukan berikutnya (buka aplikasi → beranda → menu → Kasir (POS) → ketuk produk → Bayar → Lunas → Cetak struk → Produk & Persediaan (stok turun) → Resep & HPP → Laporan Bisnis → Sinkronisasi Cloud → Meja & QR Meja → Kasir mode offline → Lunas tersimpan di HP).
+Seluruh video memakai satu panggung yang sama dari awal sampai akhir: HP diam di tengah (tanpa goyang, tanpa zoom, tanpa gerak masuk) dengan latar yang sama. Bagian keluhan di pembuka dan bagian flash sale berupa kartu-kartu yang popping muncul di sekitar HP — tanpa layar kartu penuh dan tanpa transisi sapuan antar-adegan. Di tengahnya, aplikasi diperagakan sebagai satu sesi mulus di dalam layar HP: aplikasi dibuka → beranda → menu → Kasir (POS) → ketuk produk → Bayar → Lunas → Cetak struk → Produk & Persediaan (stok turun) → Resep & HPP → Laporan Bisnis → Sinkronisasi Cloud → Meja & QR Meja → Kasir mode offline → Lunas tersimpan di HP. Kartu info popping keluar dari layar HP mengikuti aksi, dan penunjuk sentuh mengalir dari satu ketukan ke ketukan berikutnya. Antar bagian hanya ganti isi layar dengan pudar halus.
 
 Gaya diatur lewat `index.html?style=aurora` atau `?style=krem`. Daftar video yang dirender ada di isian `videos` pada `scenes.json`; setiap push merender semua gaya lalu mengunggah tiap MP4 ke rilis `iklan`.
 
