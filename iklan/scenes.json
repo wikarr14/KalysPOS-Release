@@ -1,6 +1,6 @@
 {
   "voice": "Voice-Over/KalysPOS Enerjik 2.mp3",
-  "output": "kalyspos-demo.mp4",
+  "output": "kalyspos-demo-sesi.mp4",
   "scenes": [
     {"id": "ramai", "text": "Jualan ramai setiap hari,", "preview": 1.8},
     {"id": "bingung", "text": "tapi pas ditanya untung bersihnya berapa... malah bingung?", "preview": 3.4},
