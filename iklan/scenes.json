@@ -1,6 +1,9 @@
 {
   "voice": "Voice-Over/KalysPOS Enerjik 2.mp3",
-  "output": "kalyspos-demo-sesi.mp4",
+  "videos": [
+    {"style": "aurora", "output": "kalyspos-aurora.mp4"},
+    {"style": "krem", "output": "kalyspos-krem.mp4"}
+  ],
   "times": [2.26, 6.30, 8.42, 10.58, 14.53, 18.26, 21.02, 23.84, 28.61, 32.60, 34.19, 39.02, 41.52, 43.70, 46.46, 47.94, 50.84, 54.26, 55.61, 58.06, 60.80, 64.56, 67.54, 71.94, 73.34, 76.10, 79.14, 82.74, 86.11],
   "scenes": [
     {"id": "ramai", "text": "Jualan ramai setiap hari,", "preview": 1.8},

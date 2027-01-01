@@ -29,29 +29,33 @@ jobs:
         run: python -m py_compile iklan/voice.py iklan/audio.py iklan/render.py iklan/check.py
       - name: Uji cepat animasi
         run: python iklan/check.py
-      - name: Sejajarkan voice-over, campur musik, render animasi
+      - name: Sejajarkan voice-over dan campur musik
         run: |
           python iklan/voice.py
           python iklan/audio.py
-          python iklan/render.py
-      - name: Nama berkas keluaran
+      - name: Daftar gaya video
         run: |
-          NAME=$(python -c "import json; print(json.load(open('iklan/scenes.json', encoding='utf-8')).get('output', 'kalyspos-iklan.mp4'))")
-          echo "OUT_NAME=$NAME" >> "$GITHUB_ENV"
-      - name: Gabung MP4 9:16 (H.264 + AAC)
+          python -c "import json; [print(v['style'], v['output']) for v in json.load(open('iklan/scenes.json', encoding='utf-8')).get('videos', [])]" > iklan_build/variants.txt
+          cat iklan_build/variants.txt
+      - name: Render dan gabung tiap gaya (H.264 + AAC)
         run: |
-          ffmpeg -y -loglevel error -nostats -framerate 30 -i iklan_build/frames/frame_%05d.jpg -i iklan_build/mix.wav \
-            -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.1 \
-            -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
-            -c:a aac -b:a 256k -ar 48000 -ac 2 \
-            -movflags +faststart -shortest "iklan_build/$OUT_NAME"
-          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "iklan_build/$OUT_NAME"
+          while read -r STYLE OUT_NAME; do
+            echo "== gaya $STYLE -> $OUT_NAME"
+            python iklan/render.py "$STYLE" "iklan_build/frames_$STYLE"
+            ffmpeg -y -loglevel error -nostats -framerate 30 -i "iklan_build/frames_$STYLE/frame_%05d.jpg" -i iklan_build/mix.wav \
+              -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.1 \
+              -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+              -c:a aac -b:a 256k -ar 48000 -ac 2 \
+              -movflags +faststart -shortest "iklan_build/$OUT_NAME"
+            ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "iklan_build/$OUT_NAME"
+          done < iklan_build/variants.txt
       - name: Terbitkan ke Rilis
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view iklan >/dev/null 2>&1 || gh release create iklan --title 'Iklan KalysPOS' --notes 'KalysPOS • 1080 × 1920 • Bahasa Indonesia'
-          gh release upload iklan "iklan_build/$OUT_NAME" iklan_build/mix.wav --clobber
+          while read -r STYLE OUT_NAME; do gh release upload iklan "iklan_build/$OUT_NAME" --clobber; done < iklan_build/variants.txt
+          gh release upload iklan iklan_build/mix.wav --clobber
       - name: Ringkasan adegan
         if: always()
         run: cat iklan_build/report.txt || true

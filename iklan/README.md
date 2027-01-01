@@ -4,24 +4,30 @@ Video vertikal **1080 × 1920, 30 fps, H.264 + AAC 48 kHz stereo**, berbahasa In
 
 ## Unduh MP4
 
-Versi aktif — **KalysPOS Enerjik 2 • demo sesi langsung** (voice-over "KalysPOS Enerjik 2", satu sesi memakai aplikasi tanpa potongan, musik latar ceria yang pelan):
+Dua versi aktif — voice-over "KalysPOS Enerjik 2", demo satu sesi memakai aplikasi di dalam HP mengambang (pop out), latar pembuka baru, gerakan pegas halus, musik latar ceria yang pelan. Gaya dengan sangat berbeda:
 
-https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-demo-sesi.mp4
+- **Aurora** (gelap sinematik, aksen hijau limau & emas, teks rata tengah):
+  https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-aurora.mp4
+- **Krem** (terang editorial, kertas krem, tinta hijau, teks rata kiri):
+  https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-krem.mp4
 
 Versi sebelumnya tetap tersedia di rilis yang sama:
 
+- https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-demo-sesi.mp4 (demo sesi langsung, layar penuh datar)
 - https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-demo.mp4 (demo potongan per kalimat)
 - https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-enerjik2.mp4 (Enerjik 2, kartu animasi)
 - https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-flashsale.mp4 (flash sale, voice-over Calm & Deep)
 - https://github.com/wikarr14/KalysPOS-Release/releases/download/iklan/kalyspos-iklan.mp4 (versi lama 45 detik)
 
-## Alur iklan demo sesi langsung (Enerjik 2)
+## Alur dan gaya video
 
-Pembuka keluhan dan bagian flash sale memakai kartu. Di antaranya, seluruh adegan fitur digambar sebagai satu sesi memakai aplikasi tanpa potongan: buka aplikasi → beranda → ketuk menu → Kasir (POS) → ketuk produk → Bayar → Lunas → Cetak struk → kembali → menu Produk & Persediaan (Bahan) tempat stok turun karena transaksi tadi → tab Resep & HPP → kembali → Laporan Bisnis → Sinkronisasi Cloud → Meja & QR Meja → kembali ke Kasir dalam mode offline → transaksi tunai → Lunas tersimpan di HP. Penunjuk sentuh mengalir dari satu ketukan ke ketukan berikutnya, dan jam, nomor nota, serta nominal tetap sama di semua layar.
+Pembuka keluhan dan bagian flash sale memakai kartu tipografi baru tanpa foto latar. Di antaranya, seluruh adegan fitur digambar sebagai satu sesi memakai aplikasi tanpa potongan di dalam HP yang mengambang: aplikasi muncul dengan pegas, kamera mendekat saat aksi penting, kartu info popping keluar dari layar HP, dan penunjuk sentuh mengalir dari satu ketukan ke ketukan berikutnya (buka aplikasi → beranda → menu → Kasir (POS) → ketuk produk → Bayar → Lunas → Cetak struk → Produk & Persediaan (stok turun) → Resep & HPP → Laporan Bisnis → Sinkronisasi Cloud → Meja & QR Meja → Kasir mode offline → Lunas tersimpan di HP).
+
+Gaya diatur lewat `index.html?style=aurora` atau `?style=krem`. Daftar video yang dirender ada di isian `videos` pada `scenes.json`; setiap push merender semua gaya lalu mengunggah tiap MP4 ke rilis `iklan`.
 
 Musik latar dibuat di audio.py: akor mayor ceria (C-G-Am-F) dengan arpeggio dan bass lembut, volumenya sangat pelan dan diturunkan lagi saat narasi bicara (ducking) supaya tidak menutup suara narasi.
 
-Narasi memakai voice-over di `iklan/Voice-Over/` sesuai isian `voice` di `scenes.json`. Tempo tiap adegan mengikuti suara itu: CI menjalankan Whisper untuk membaca waktu setiap kata, lalu mencocokkannya dengan naskah per adegan di `scenes.json` sehingga pergantian visual jatuh pas di jeda kalimat.
+Narasi memakai voice-over di `iklan/Voice-Over/` sesuai isian `voice` di `scenes.json`. Isian `times` (detik akhir tiap adegan) mengunci tempo agar render selalu sinkron; kosongkan `times` untuk menghitung ulang lewat Whisper.
 
 | Adegan | Narasi |
 | --- | --- |
