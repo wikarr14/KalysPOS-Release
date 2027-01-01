@@ -41,8 +41,8 @@ jobs:
         run: |
           while read -r STYLE OUT_NAME; do
             echo "== gaya $STYLE -> $OUT_NAME"
-            python iklan/render.py "$STYLE" "iklan_build/frames_$STYLE"
-            ffmpeg -y -loglevel error -nostats -framerate 30 -i "iklan_build/frames_$STYLE/frame_%05d.jpg" -i iklan_build/mix.wav \
+            python iklan/render.py "$STYLE" "iklan_build/frames_$STYLE" < /dev/null
+            ffmpeg -nostdin -y -loglevel error -nostats -framerate 30 -i "iklan_build/frames_$STYLE/frame_%05d.jpg" -i iklan_build/mix.wav \
               -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.1 \
               -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
               -c:a aac -b:a 256k -ar 48000 -ac 2 \
